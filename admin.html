@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>지오북스 도서 관리자</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans KR', sans-serif; background: #f5f5f5; color: #1a1a1a; }
+  header {
+    background: #3a7d44; color: #fff; padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+  header span { font-size: 13px; opacity: 0.8; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  .toolbar {
+    display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;
+  }
+  .btn {
+    padding: 10px 20px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-green { background: #3a7d44; color: #fff; }
+  .btn-green:hover { background: #2d6235; }
+  .btn-blue { background: #3a5a9e; color: #fff; }
+  .btn-blue:hover { background: #2d4a8e; }
+  .btn-gray { background: #e0e0e0; color: #444; }
+  .btn-gray:hover { background: #ccc; }
+  .btn-red { background: #e53e3e; color: #fff; }
+  .btn-red:hover { background: #c53030; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .books-table { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f4f8f4; padding: 14px 16px; text-align: left; font-size: 13px; font-weight: 600; color: #444; border-bottom: 2px solid #e8e8e8; }
+  td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafaf8; }
+  .cover-preview {
+    width: 36px; height: 50px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; color: #fff; font-weight: 600; text-align: center;
+    line-height: 1.2;
+  }
+  .status-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .status-판매중 { background: #e8f4e8; color: #3a7d44; }
+  .status-신간 { background: #fff0e8; color: #e06020; }
+  .status-출시예정 { background: #e8f0ff; color: #3a5a9e; }
+  .status-재고문의 { background: #f4e8ff; color: #6a3a9e; }
+  .td-actions { display: flex; gap: 8px; }
+
+  /* 모달 */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px; padding: 32px;
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal h2 { margin: 0 0 24px; font-size: 20px; }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 14px; font-family: inherit; outline: none;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: #3a7d44; }
+  .form-row textarea { resize: vertical; min-height: 80px; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+  .color-row { display: flex; gap: 8px; align-items: center; }
+  .color-row input[type="color"] { width: 44px; height: 36px; padding: 2px; border-radius: 6px; border: 1px solid #ddd; cursor: pointer; }
+
+  .notice {
+    background: #fffbeb; border: 1px solid #f0d060; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 24px; font-size: 14px; color: #7a6020;
+  }
+  .notice strong { color: #5a4010; }
+
+  .import-area { margin-bottom: 24px; }
+  .import-area textarea {
+    width: 100%; height: 120px; padding: 12px; border: 1px solid #ddd; border-radius: 8px;
+    font-size: 12px; font-family: monospace; resize: vertical; outline: none;
+  }
+  .empty { text-align: center; padding: 60px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 지오북스 도서 관리자</h1>
+  <span>books.json을 수정하여 홈페이지 도서 목록을 관리합니다</span>
+</header>
+
+<div class="container">
+
+  <div class="notice">
+    <strong>사용 방법:</strong> 아래에서 도서를 추가·수정·삭제한 후, <strong>「JSON 저장 (다운로드)」</strong> 버튼을 눌러 books.json 파일을 받으세요.
+    그 파일을 GitHub의 <code>geobooks</code> 저장소에 올리면 홈페이지에 자동 반영됩니다.
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-green" onclick="openAddModal()">+ 새 도서 추가</button>
+    <button class="btn btn-blue" onclick="downloadJSON()">📥 JSON 저장 (다운로드)</button>
+    <button class="btn btn-gray" onclick="document.getElementById('importArea').style.display = document.getElementById('importArea').style.display === 'none' ? 'block' : 'none'">📤 JSON 불러오기</button>
+    <span style="margin-left:auto;font-size:13px;color:#666;">총 <strong id="bookCount">0</strong>권</span>
+  </div>
+
+  <div class="import-area" id="importArea" style="display:none;">
+    <p style="margin:0 0 8px;font-size:13px;color:#666;">books.json 내용을 아래에 붙여넣고 불러오기를 클릭하세요.</p>
+    <textarea id="importText" placeholder='{"books": [...]}'>
+    </textarea>
+    <button class="btn btn-gray btn-sm" style="margin-top:8px;" onclick="importJSON()">불러오기</button>
+  </div>
+
+  <div class="books-table">
+    <table>
+      <thead>
+        <tr>
+          <th>표지</th>
+          <th>제목</th>
+          <th>저자</th>
+          <th>분류</th>
+          <th>상태</th>
+          <th>연도</th>
+          <th>관리</th>
+        </tr>
+      </thead>
+      <tbody id="booksTableBody">
+        <tr><td colspan="7" class="empty">도서 데이터를 불러오는 중...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 추가/수정 모달 -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <h2 id="modalTitle">도서 추가</h2>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <label>제목 *</label>
+      <input type="text" id="f-title" placeholder="예: 지오지브라 바이블 제4판">
+    </div>
+    <div class="form-row">
+      <label>저자</label>
+      <input type="text" id="f-author" placeholder="예: 지오북스 편집부">
+    </div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label>분류</label>
+        <select id="f-category">
+          <option>GeoGebra</option>
+          <option>교양수학</option>
+          <option>수학철학</option>
+          <option>수학교육</option>
+          <option>달력</option>
+          <option>기타</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>상태</label>
+        <select id="f-status">
+          <option>판매중</option>
+          <option>신간</option>
+          <option>출시예정</option>
+          <option>재고문의</option>
+          <option>절판</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>소개글</label>
+      <textarea id="f-desc" placeholder="책에 대한 간단한 설명을 입력하세요."></textarea>
+    </div>
+    <div class="form-row">
+      <label>표지 레이블 (표지 위에 표시되는 짧은 텍스트)</label>
+      <input type="text" id="f-label" placeholder="예: GEOGEBRA">
+    </div>
+    <div class="form-row">
+      <label>표지 색상</label>
+      <div class="color-row">
+        <input type="color" id="f-color" value="#2d4f8e">
+        <span style="font-size:13px;color:#666;">메인 색상</span>
+        <input type="color" id="f-subcolor" value="#1a3060" style="margin-left:12px;">
+        <span style="font-size:13px;color:#666;">서브 색상</span>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label>출판 연도</label>
+        <input type="number" id="f-year" placeholder="2024" min="2000" max="2099">
+      </div>
+      <div class="form-row">
+        <label>구매 링크 (없으면 빈칸)</label>
+        <input type="text" id="f-url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gray" onclick="closeModal()">취소</button>
+      <button class="btn btn-green" onclick="saveBook()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let books = [];
+
+// 초기 로드 — books.json fetch
+async function loadBooks() {
+  try {
+    const res = await fetch('books.json?' + Date.now());
+    const data = await res.json();
+    books = data.books || [];
+  } catch(e) {
+    books = [];
+  }
+  renderTable();
+}
+
+function renderTable() {
+  document.getElementById('bookCount').textContent = books.length;
+  const tbody = document.getElementById('booksTableBody');
+  if (books.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">등록된 도서가 없습니다. 「+ 새 도서 추가」를 눌러 추가하세요.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = books.map((b, i) => `
+    <tr>
+      <td>
+        <div class="cover-preview" style="background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'});">
+          ${(b.coverLabel||b.title).substring(0,6)}
+        </div>
+      </td>
+      <td><strong>${b.title}</strong></td>
+      <td>${b.author||'-'}</td>
+      <td>${b.category||'-'}</td>
+      <td><span class="status-badge status-${b.status||'판매중'}">${b.status||'판매중'}</span></td>
+      <td>${b.year||'-'}</td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-gray btn-sm" onclick="openEditModal(${i})">수정</button>
+          <button class="btn btn-red btn-sm" onclick="deleteBook(${i})">삭제</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = '도서 추가';
+  document.getElementById('editId').value = '';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-author').value = '';
+  document.getElementById('f-category').value = 'GeoGebra';
+  document.getElementById('f-status').value = '판매중';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-label').value = '';
+  document.getElementById('f-color').value = '#2d4f8e';
+  document.getElementById('f-subcolor').value = '#1a3060';
+  document.getElementById('f-year').value = new Date().getFullYear();
+  document.getElementById('f-url').value = '';
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function openEditModal(i) {
+  const b = books[i];
+  document.getElementById('modalTitle').textContent = '도서 수정';
+  document.getElementById('editId').value = i;
+  document.getElementById('f-title').value = b.title||'';
+  document.getElementById('f-author').value = b.author||'';
+  document.getElementById('f-category').value = b.category||'GeoGebra';
+  document.getElementById('f-status').value = b.status||'판매중';
+  document.getElementById('f-desc').value = b.description||'';
+  document.getElementById('f-label').value = b.coverLabel||'';
+  document.getElementById('f-color').value = b.coverColor||'#2d4f8e';
+  document.getElementById('f-subcolor').value = b.coverSubColor||'#1a3060';
+  document.getElementById('f-year').value = b.year||'';
+  document.getElementById('f-url').value = b.purchaseUrl||'';
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('bookModal').classList.remove('open');
+}
+
+function saveBook() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('제목을 입력해주세요.'); return; }
+  const book = {
+    id: Date.now(),
+    title,
+    author: document.getElementById('f-author').value.trim(),
+    category: document.getElementById('f-category').value,
+    description: document.getElementById('f-desc').value.trim(),
+    coverColor: document.getElementById('f-color').value,
+    coverSubColor: document.getElementById('f-subcolor').value,
+    coverLabel: document.getElementById('f-label').value.trim(),
+    status: document.getElementById('f-status').value,
+    purchaseUrl: document.getElementById('f-url').value.trim(),
+    year: parseInt(document.getElementById('f-year').value) || new Date().getFullYear()
+  };
+  const editId = document.getElementById('editId').value;
+  if (editId !== '') {
+    book.id = books[parseInt(editId)].id;
+    books[parseInt(editId)] = book;
+  } else {
+    books.push(book);
+  }
+  closeModal();
+  renderTable();
+}
+
+function deleteBook(i) {
+  if (!confirm(`"${books[i].title}"을(를) 삭제하시겠습니까?`)) return;
+  books.splice(i, 1);
+  renderTable();
+}
+
+function downloadJSON() {
+  const data = JSON.stringify({ books }, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'books.json';
+  a.click();
+}
+
+function importJSON() {
+  try {
+    const text = document.getElementById('importText').value.trim();
+    const data = JSON.parse(text);
+    if (!data.books) throw new Error('books 키가 없습니다');
+    books = data.books;
+    renderTable();
+    document.getElementById('importArea').style.display = 'none';
+    alert(`${books.length}권의 도서를 불러왔습니다.`);
+  } catch(e) {
+    alert('JSON 형식이 올바르지 않습니다: ' + e.message);
+  }
+}
+
+// 모달 외부 클릭 시 닫기
+document.getElementById('bookModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+loadBooks();
+</script>
+</body>
+</html>

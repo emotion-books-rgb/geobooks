@@ -12,7 +12,6 @@
   body { margin: 0; font-family: 'Noto Sans KR', sans-serif; color: #1a1a1a; background: #fff; }
   a { text-decoration: none; color: #3a7d44; }
   a:hover { color: #2d6235; }
-  img { max-width: 100%; }
 
   /* NAV */
   nav {
@@ -25,7 +24,7 @@
   .logo-icon {
     width: 36px; height: 36px; background: #3a7d44; border-radius: 6px;
     display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 13px; font-weight: 700; letter-spacing: -0.5px;
+    color: #fff; font-size: 13px; font-weight: 700;
   }
   .logo-text { font-size: 20px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px; }
   .nav-links { display: flex; gap: 40px; align-items: center; }
@@ -35,179 +34,139 @@
   /* HERO */
   .hero {
     background: linear-gradient(135deg, #f4f8f4 0%, #eaf2ea 60%, #ddeedd 100%);
-    padding: 100px 80px 80px; min-height: 480px;
+    padding: 80px 80px 60px; min-height: 400px;
     display: flex; align-items: center;
   }
-  .hero-inner {
-    max-width: 1280px; margin: 0 auto; width: 100%;
-    display: flex; align-items: center; justify-content: space-between; gap: 60px; flex-wrap: wrap;
-  }
-  .hero-text { flex: 1 1 400px; }
+  .hero-inner { max-width: 1280px; margin: 0 auto; width: 100%; }
   .hero-badge {
     display: inline-block; background: #3a7d44; color: #fff;
     font-size: 12px; font-weight: 600; letter-spacing: 1.5px;
-    padding: 6px 14px; border-radius: 20px; margin-bottom: 24px;
+    padding: 6px 14px; border-radius: 20px; margin-bottom: 20px;
   }
-  .hero h1 {
-    margin: 0 0 20px; font-size: 44px; font-weight: 700;
-    line-height: 1.25; color: #1a1a1a; letter-spacing: -1px;
-  }
-  .hero p { margin: 0 0 36px; font-size: 17px; color: #555; line-height: 1.7; }
+  .hero h1 { margin: 0 0 16px; font-size: 44px; font-weight: 700; line-height: 1.25; letter-spacing: -1px; }
+  .hero p { margin: 0 0 32px; font-size: 17px; color: #555; line-height: 1.7; }
   .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
-  .btn-primary {
-    display: inline-block; background: #3a7d44; color: #fff;
-    font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 8px;
-  }
-  .btn-outline {
-    display: inline-block; background: transparent; color: #3a7d44;
-    font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 8px;
-    border: 2px solid #3a7d44;
-  }
-  .hero-books { flex: 0 0 auto; display: flex; gap: 16px; align-items: flex-end; }
-  .book-card {
-    border-radius: 10px; overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  }
-  .book-card-body { padding: 16px 12px 12px; }
-  .book-card-foot { padding: 8px 12px; }
+  .btn-primary { display: inline-block; background: #3a7d44; color: #fff; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 8px; }
+  .btn-outline { display: inline-block; background: transparent; color: #3a7d44; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 8px; border: 2px solid #3a7d44; }
 
-  /* BANNER */
-  .banner {
-    background: #3a7d44; padding: 18px 80px;
-    display: flex; align-items: center; gap: 20px;
-  }
-  .banner-tag {
-    background: #fff; color: #3a7d44;
-    font-size: 11px; font-weight: 700; padding: 4px 10px;
-    border-radius: 4px; white-space: nowrap;
-  }
-  .banner span { color: #fff; font-size: 15px; font-weight: 500; }
-  .banner a { margin-left: auto; color: #d4f0d4; font-size: 13px; white-space: nowrap; }
-
-  /* SECTIONS */
-  section { padding: 100px 80px; }
+  /* BOOKS SECTION */
+  section { padding: 80px; }
   .section-inner { max-width: 1280px; margin: 0 auto; }
-  .section-label { font-size: 12px; font-weight: 600; color: #3a7d44; letter-spacing: 2px; margin-bottom: 16px; }
-  .section-title { margin: 0 0 16px; font-size: 36px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px; }
-  .section-center { text-align: center; margin-bottom: 60px; }
+  .section-label { font-size: 12px; font-weight: 600; color: #3a7d44; letter-spacing: 2px; margin-bottom: 12px; }
+  .section-title { margin: 0 0 8px; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .section-sub { margin: 0 0 40px; font-size: 15px; color: #666; }
+
+  /* FILTERS */
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; align-items: center; }
+  .filter-btn {
+    padding: 8px 18px; border-radius: 20px; border: 1.5px solid #ddd;
+    font-size: 13px; font-weight: 500; cursor: pointer; background: #fff;
+    font-family: inherit; color: #555;
+  }
+  .filter-btn:hover { border-color: #3a7d44; color: #3a7d44; }
+  .filter-btn.active { background: #3a7d44; color: #fff; border-color: #3a7d44; }
+  .search-wrap { margin-left: auto; }
+  .search-input {
+    padding: 8px 16px; border: 1.5px solid #ddd; border-radius: 20px;
+    font-size: 13px; font-family: inherit; outline: none; width: 220px;
+  }
+  .search-input:focus { border-color: #3a7d44; }
+
+  /* BOOKS GRID */
+  .books-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .book-card {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07); transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .book-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .book-cover {
+    height: 160px; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .book-cover-inner { text-align: center; }
+  .book-cover-label { font-size: 10px; letter-spacing: 1.5px; color: rgba(255,255,255,0.75); margin-bottom: 8px; }
+  .book-cover-title { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .book-info { padding: 16px; }
+  .book-category { font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 6px; }
+  .book-title { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #1a1a1a; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .book-author { font-size: 12px; color: #888; margin-bottom: 10px; }
+  .book-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .book-price { font-size: 13px; font-weight: 600; color: #333; }
+  .status-badge {
+    display: inline-block; padding: 3px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 600;
+  }
+  .s-판매중 { background: #e8f4e8; color: #3a7d44; }
+  .s-신간 { background: #fff0e0; color: #c06020; }
+  .s-출시예정 { background: #e8f0ff; color: #3a5a9e; }
+  .s-재고문의 { background: #f4e8ff; color: #6a3a9e; }
+  .s-수상작 { background: #fff8e0; color: #9a7000; }
+  .btn-buy-sm {
+    display: inline-block; background: #3a7d44; color: #fff;
+    font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 6px;
+  }
+
+  /* 결과 없음 */
+  .no-result { text-align: center; padding: 80px 0; color: #aaa; font-size: 16px; }
+
+  /* 페이지네이션 */
+  .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 48px; flex-wrap: wrap; }
+  .page-btn {
+    width: 36px; height: 36px; border-radius: 8px; border: 1.5px solid #ddd;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer; background: #fff; font-family: inherit; color: #444;
+  }
+  .page-btn:hover { border-color: #3a7d44; color: #3a7d44; }
+  .page-btn.active { background: #3a7d44; color: #fff; border-color: #3a7d44; }
+  .page-btn:disabled { opacity: 0.3; cursor: default; }
 
   /* ABOUT */
+  .about-bg { background: #f8faf8; }
   .about-layout { display: flex; gap: 80px; align-items: center; flex-wrap: wrap; }
   .about-text { flex: 1 1 480px; }
-  .about-text p { margin: 0 0 18px; font-size: 15px; color: #555; line-height: 1.85; }
-  .about-text p:first-of-type { font-size: 16px; color: #444; }
-  .about-quote {
-    padding: 20px 24px; background: #f4f8f4;
-    border-left: 4px solid #3a7d44; border-radius: 0 8px 8px 0;
-  }
+  .about-text p { margin: 0 0 16px; font-size: 15px; color: #555; line-height: 1.85; }
+  .about-quote { padding: 20px 24px; background: #fff; border-left: 4px solid #3a7d44; border-radius: 0 8px 8px 0; }
   .about-quote p { margin: 0; font-size: 15px; color: #3a5a3a; line-height: 1.7; font-style: italic; }
-  .about-grid { flex: 1 1 320px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-  .about-card { padding: 28px 24px; border-radius: 12px; text-align: center; }
-  .about-card .label { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
-  .about-card .sub { font-size: 13px; color: #666; }
-
-  /* BOOKS */
-  .books-bg { background: #f8faf8; }
-  .books-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-  .book-item {
-    background: #fff; border-radius: 16px; overflow: hidden;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
-  }
-  .book-cover { height: 200px; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .book-cover-inner { text-align: center; }
-  .book-info { padding: 24px; }
-  .book-tag { font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px; }
-  .book-info h3 { margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a; }
-  .book-info p { margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7; }
-  .btn-buy {
-    display: inline-block; background: #3a7d44; color: #fff;
-    font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 6px;
-  }
-  .btn-new {
-    display: inline-block; background: #e8f4e8; color: #3a7d44;
-    font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;
-  }
-  .btn-coming {
-    display: inline-block; background: #fff4e0; color: #c06020;
-    font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;
-  }
-  .btn-inquiry {
-    display: inline-block; background: #f4f0ff; color: #6040a0;
-    font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;
-  }
-
-  /* PUBLISH */
-  .publish-box {
-    background: #f4f8f4; border-radius: 16px; padding: 40px; margin-bottom: 48px;
-  }
-  .publish-box h3 { margin: 0 0 24px; font-size: 20px; font-weight: 700; color: #1a1a1a; }
-  .publish-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .step-item { display: flex; gap: 12px; align-items: flex-start; }
-  .step-num {
-    width: 32px; height: 32px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;
-  }
-  .step-content strong { font-size: 14px; color: #1a1a1a; display: block; margin-bottom: 2px; }
-  .step-content span { font-size: 13px; color: #666; }
-  .publish-cta { text-align: center; }
-  .btn-email {
-    display: inline-block; background: #3a7d44; color: #fff;
-    font-size: 16px; font-weight: 600; padding: 16px 48px; border-radius: 8px;
-  }
+  .about-stats { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .stat-card { padding: 24px; border-radius: 12px; text-align: center; }
+  .stat-num { font-size: 36px; font-weight: 700; margin-bottom: 6px; }
+  .stat-label { font-size: 13px; color: #666; }
 
   /* FOOTER */
   footer { background: #1a1a1a; color: #ccc; padding: 60px 80px 40px; }
   .footer-inner { max-width: 1280px; margin: 0 auto; }
   .footer-grid { display: flex; gap: 60px; flex-wrap: wrap; margin-bottom: 48px; }
   .footer-brand { flex: 1 1 300px; }
-  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-  .footer-logo-icon {
-    width: 36px; height: 36px; background: #3a7d44; border-radius: 6px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 13px; font-weight: 700;
-  }
+  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .footer-logo-icon { width: 36px; height: 36px; background: #3a7d44; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; }
   .footer-logo-text { font-size: 20px; font-weight: 700; color: #fff; }
-  .footer-brand p { margin: 0 0 16px; font-size: 14px; line-height: 1.8; color: #aaa; }
+  .footer-brand p { margin: 0 0 12px; font-size: 14px; line-height: 1.8; color: #aaa; }
   .footer-info { flex: 1 1 240px; }
-  .footer-info h4 { margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #fff; }
+  .footer-info h4 { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: #fff; }
   .footer-info div { font-size: 13px; color: #888; line-height: 2.2; }
   .footer-links { flex: 1 1 200px; }
-  .footer-links h4 { margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #fff; }
+  .footer-links h4 { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: #fff; }
   .footer-links a { display: block; font-size: 13px; color: #888; margin-bottom: 10px; }
   .footer-links a:hover { color: #3a7d44; }
-  .footer-bottom {
-    border-top: 1px solid #333; padding-top: 24px;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-  }
+  .footer-bottom { border-top: 1px solid #333; padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
   .footer-bottom span { font-size: 12px; color: #555; }
 
   /* RESPONSIVE */
+  @media (max-width: 1100px) { .books-grid { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 900px) {
-    nav { padding: 0 24px; }
-    .nav-links { gap: 20px; }
-    .nav-links a { font-size: 13px; }
-    .hero { padding: 60px 24px; }
+    nav { padding: 0 24px; } .nav-links { gap: 20px; }
+    .hero { padding: 48px 24px; } .hero h1 { font-size: 32px; }
     section { padding: 60px 24px; }
-    .banner { padding: 14px 24px; }
     .books-grid { grid-template-columns: repeat(2, 1fr); }
     footer { padding: 40px 24px; }
   }
   @media (max-width: 600px) {
-    nav { padding: 0 16px; }
-    .nav-links { gap: 14px; }
-    .nav-links a { font-size: 12px; }
-    .hero { padding: 48px 16px; }
-    .hero h1 { font-size: 30px; }
-    .hero p { font-size: 15px; }
-    .hero-books { display: none; }
-    section { padding: 48px 16px; }
-    .section-title { font-size: 26px; }
+    nav { padding: 0 16px; } .nav-links { gap: 14px; } .nav-links a { font-size: 12px; }
+    .hero { padding: 40px 16px; } .hero h1 { font-size: 26px; }
+    section { padding: 48px 16px; } .section-title { font-size: 24px; }
     .books-grid { grid-template-columns: 1fr; }
-    .about-grid { grid-template-columns: repeat(2, 1fr); }
-    .publish-steps { grid-template-columns: 1fr; }
-    .banner { padding: 12px 16px; flex-wrap: wrap; }
     footer { padding: 40px 16px 24px; }
+    .search-wrap { margin-left: 0; width: 100%; }
+    .search-input { width: 100%; }
   }
 </style>
 </head>
@@ -220,286 +179,96 @@
     <span class="logo-text">지오북스</span>
   </div>
   <div class="nav-links">
-    <a href="#about">지오북스</a>
-    <a href="#company">회사안내</a>
+    <a href="#books">도서목록</a>
+    <a href="#about">회사안내</a>
     <a href="#publish">출판신청</a>
-    <a href="#books">도서알림</a>
-    <a href="#contact">이벤트</a>
+    <a href="admin.html">관리자</a>
   </div>
 </nav>
 
 <!-- 히어로 -->
-<section class="hero">
+<div class="hero">
   <div class="hero-inner">
-    <div class="hero-text">
-      <div class="hero-badge">GEO BOOKS</div>
-      <h1>지식을 책으로 엮고,<br>삶으로 연결한다</h1>
-      <p>아이부터 어른까지, 누구나 함께 읽고 이야기 나눌 수 있는 책을 만듭니다.<br>
-      수학을 이야기로 읽고, 인공지능을 인간처럼 이해하고,<br>
-      일상에서 지식을 발견하는 경험.</p>
-      <div class="hero-btns">
-        <a href="#books" class="btn-primary">도서 살펴보기</a>
-        <a href="#publish" class="btn-outline">출판 문의하기</a>
+    <div class="hero-badge">GEO BOOKS</div>
+    <h1>지식을 책으로 엮고,<br>삶으로 연결한다</h1>
+    <p>수학, 과학, 교육을 아우르는 전문 출판사 지오북스의 도서 목록입니다.</p>
+    <div class="hero-btns">
+      <a href="#books" class="btn-primary">도서 살펴보기</a>
+      <a href="#publish" class="btn-outline">출판 문의</a>
+    </div>
+  </div>
+</div>
+
+<!-- 도서 목록 -->
+<section id="books">
+  <div class="section-inner">
+    <div class="section-label">OUR BOOKS</div>
+    <h2 class="section-title">도서 목록</h2>
+    <p class="section-sub" id="bookCountText">전체 도서를 불러오는 중...</p>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" onclick="setFilter('전체')">전체</button>
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="searchInput" placeholder="책 제목, 저자 검색..." oninput="onSearch()">
       </div>
     </div>
-    <div class="hero-books">
-      <div class="book-card" style="width:140px; background: linear-gradient(160deg,#2d4f8e,#1a3060);">
-        <div class="book-card-body">
-          <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.8);margin-bottom:8px;">GEOGEBRA</div>
-          <div style="font-size:15px;font-weight:700;color:#fff;line-height:1.3;">지오지브라<br>바이블</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.7);margin-top:4px;">제4판</div>
-        </div>
-        <div class="book-card-foot" style="background:#1e3a6e;">
-          <div style="font-size:9px;color:rgba(255,255,255,0.6);">지오북스</div>
-        </div>
-      </div>
-      <div class="book-card" style="width:130px; background: linear-gradient(160deg,#1a1a2e,#111122); margin-bottom:10px;">
-        <div class="book-card-body">
-          <div style="font-size:10px;color:#f0c040;font-weight:600;margin-bottom:8px;">수학달력 2027</div>
-          <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.35;">매일 만나는<br>생각의 즐거움</div>
-        </div>
-        <div class="book-card-foot" style="background:#0a0a1a;">
-          <div style="font-size:9px;color:rgba(255,255,255,0.5);">대한수학회</div>
-        </div>
-      </div>
-      <div class="book-card" style="width:120px; background: linear-gradient(160deg,#c8dfc8,#a8cca8); margin-bottom:20px;">
-        <div class="book-card-body">
-          <div style="font-size:10px;color:#3a7d44;font-weight:600;margin-bottom:8px;">수학 × 건축</div>
-          <div style="font-size:13px;font-weight:700;color:#1a3a1a;line-height:1.35;">건축 속<br>수학이야기</div>
-        </div>
-        <div class="book-card-foot" style="background:#b0ccb0;">
-          <div style="font-size:9px;color:#3a5a3a;">지오북스</div>
-        </div>
-      </div>
+
+    <div class="books-grid" id="booksGrid">
+      <div style="grid-column:1/-1;text-align:center;padding:60px;color:#aaa;">도서 목록을 불러오는 중...</div>
     </div>
+
+    <div class="pagination" id="pagination"></div>
   </div>
 </section>
 
-<!-- 신간 배너 -->
-<div class="banner">
-  <span class="banner-tag">📚 금주의 신간</span>
-  <span>건축 속 수학이야기 — 건물과 공간 속에 숨어있는 수학의 아름다움을 탐구합니다</span>
-  <a href="#books">자세히 보기 →</a>
-</div>
-
 <!-- 회사 소개 -->
-<section id="company">
+<section id="about" class="about-bg">
   <div class="section-inner">
     <div class="about-layout">
       <div class="about-text">
         <div class="section-label">ABOUT GEOBOOKS</div>
         <h2 class="section-title">회사안내</h2>
         <p><strong>"지식을 책으로 엮고, 삶으로 연결한다"</strong>는 마음으로 시작한 출판 브랜드입니다.</p>
-        <p>수학분야의 출판을 하면서 느낀 것은 수학과 과학이 단지 공부의 대상이 아니라, 생각하고 느끼고 살아가는 데 큰 힘이 된다는 사실이었습니다.</p>
-        <p>우리는 아이들만을 위한 책을 만들지 않습니다. 아이부터 어른까지, 누구나 함께 읽고 이야기 나눌 수 있는 책을 만듭니다.</p>
-        <p>지오북스의 책은 완벽하지 않을 수 있습니다. 하지만 언제나 독자 곁에서, <strong>'생각하는 즐거움'</strong>을 잃지 않는 책을 만들겠습니다.</p>
+        <p>수학과 과학이 단지 공부의 대상이 아니라, 생각하고 느끼고 살아가는 데 큰 힘이 된다는 사실을 믿습니다.</p>
+        <p>아이부터 어른까지, 누구나 함께 읽고 이야기 나눌 수 있는 책을 만듭니다.</p>
         <div class="about-quote">
           <p>"지금 이 글을 읽고 계신 여러분도 지오북스라는 여정의 한 페이지가 되어주시길 바랍니다."</p>
         </div>
       </div>
-      <div class="about-grid">
-        <div class="about-card" style="background:#f4f8f4;">
-          <div class="label" style="color:#3a7d44;">수학</div>
-          <div class="sub">전문 출판</div>
+      <div class="about-stats">
+        <div class="stat-card" style="background:#f4f8f4;">
+          <div class="stat-num" style="color:#3a7d44;" id="statTotal">-</div>
+          <div class="stat-label">전체 도서</div>
         </div>
-        <div class="about-card" style="background:#f0f4ff;">
-          <div class="label" style="color:#3a5a9e;">과학</div>
-          <div class="sub">교양 도서</div>
+        <div class="stat-card" style="background:#f0f4ff;">
+          <div class="stat-num" style="color:#3a5a9e;" id="statNew">-</div>
+          <div class="stat-label">신간</div>
         </div>
-        <div class="about-card" style="background:#fff8f0;">
-          <div class="label" style="color:#c06020;">AI</div>
-          <div class="sub">인공지능</div>
+        <div class="stat-card" style="background:#fff8f0;">
+          <div class="stat-num" style="color:#c06020;" id="statCat">-</div>
+          <div class="stat-label">분야</div>
         </div>
-        <div class="about-card" style="background:#fdf4ff;">
-          <div class="label" style="color:#8040a0;">교육</div>
-          <div class="sub">교수학습</div>
+        <div class="stat-card" style="background:#fdf4ff;">
+          <div class="stat-num" style="color:#8040a0;">2004</div>
+          <div class="stat-label">설립연도</div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 도서 목록 -->
-<section id="books" class="books-bg">
-  <div class="section-inner">
-    <div class="section-center">
-      <div class="section-label">OUR BOOKS</div>
-      <h2 class="section-title">지오북스 도서알림</h2>
-    </div>
-    <div class="books-grid">
-
-      <div class="book-item">
-        <div class="book-cover" style="background:linear-gradient(135deg,#2d4f8e,#1a3060);">
-          <div class="book-cover-inner">
-            <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.8);margin-bottom:10px;">GEOGEBRA</div>
-            <div style="font-size:22px;font-weight:700;color:#fff;line-height:1.3;">지오지브라<br>바이블</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:8px;">제4판</div>
-          </div>
-        </div>
-        <div class="book-info">
-          <div class="book-tag">수학 · GeoGebra</div>
-          <h3>지오지브라 바이블 제4판</h3>
-          <p>지오지브라 웹 버전을 활용하여 수학, 과학을 탐구하고 다양한 자료를 작성하는 것을 돕기 위해 쓰여진 제4판.</p>
-          <a href="https://product.kyobobook.co.kr/detail/S000001950584" class="btn-buy" target="_blank">교보문고에서 구매</a>
-        </div>
-      </div>
-
-      <div class="book-item">
-        <div class="book-cover" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
-          <div class="book-cover-inner">
-            <div style="font-size:11px;color:#f0c040;margin-bottom:10px;">지오지브라 활용</div>
-            <div style="font-size:20px;font-weight:700;color:#fff;line-height:1.3;">수학 교수학습<br>3차원 기하편</div>
-          </div>
-        </div>
-        <div class="book-info">
-          <div class="book-tag">수학 교육 · GeoGebra</div>
-          <h3>지오지브라 활용 수학 교수학습: 3차원 기하편</h3>
-          <p>3차원 기하창과 도구, 수학 문서 작성 등에 대한 기초적이고 전반적인 내용이 수록된 책.</p>
-          <a href="https://product.kyobobook.co.kr/detail/S000214158151" class="btn-buy" target="_blank">교보문고에서 구매</a>
-        </div>
-      </div>
-
-      <div class="book-item">
-        <div class="book-cover" style="background:linear-gradient(135deg,#1e3a1e,#2d5c2d);">
-          <div class="book-cover-inner">
-            <div style="font-size:11px;color:#90e090;margin-bottom:10px;">지오지브라 활용</div>
-            <div style="font-size:20px;font-weight:700;color:#fff;line-height:1.3;">수학 교수학습<br>코딩수학편</div>
-          </div>
-        </div>
-        <div class="book-info">
-          <div class="book-tag">코딩 수학 · GeoGebra</div>
-          <h3>지오지브라 활용 수학 교수학습: 코딩수학편</h3>
-          <p>버튼, 체크상자, 입력상자, 좌표 알아맞히기 게임 애플릿 등에 대한 기초적이고 전반적인 내용 수록.</p>
-          <a href="https://product.kyobobook.co.kr/detail/S000214158149" class="btn-buy" target="_blank">교보문고에서 구매</a>
-        </div>
-      </div>
-
-      <div class="book-item">
-        <div class="book-cover" style="background:linear-gradient(135deg,#c8dfc8,#a0c8a0);">
-          <div class="book-cover-inner">
-            <div style="font-size:12px;font-weight:600;color:#1a3a1a;margin-bottom:10px;">📚 금주의 신간</div>
-            <div style="font-size:22px;font-weight:700;color:#1a3a1a;line-height:1.3;">건축 속<br>수학이야기</div>
-          </div>
-        </div>
-        <div class="book-info">
-          <div class="book-tag">수학 · 건축 교양</div>
-          <h3>건축 속 수학이야기</h3>
-          <p>건물과 공간 속에 숨어있는 수학의 아름다움을 탐구합니다.</p>
-          <span class="btn-new">신간 출시</span>
-        </div>
-      </div>
-
-      <div class="book-item">
-        <div class="book-cover" style="background:linear-gradient(135deg,#2d2d50,#1a1a35);">
-          <div class="book-cover-inner">
-            <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-bottom:10px;">대한수학회 × 지오북스</div>
-            <div style="font-size:20px;font-weight:700;color:#fff;line-height:1.3;">2027년도<br>수학달력</div>
-          </div>
-        </div>
-        <div class="book-info">
-          <div class="book-tag">수학 · 달력</div>
-          <h3>대한수학회 2027년도 수학달력</h3>
-          <p>수학으로 여는 2027년, 매일 만나는 생각의 즐거움. 새로운 한 해, 수학과 함께하는 일상을 시작하세요.</p>
-          <span class="btn-coming">출시 예정</span>
-        </div>
-      </div>
-
-      <div class="book-item">
-        <div class="book-cover" style="background:linear-gradient(135deg,#5a3a7a,#3a2050);">
-          <div class="book-cover-inner">
-            <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-bottom:10px;">수학 철학</div>
-            <div style="font-size:20px;font-weight:700;color:#fff;line-height:1.3;">현대수학철학의<br>나침반</div>
-          </div>
-        </div>
-        <div class="book-info">
-          <div class="book-tag">수학 철학 · 교양</div>
-          <h3>현대수학철학의 나침반</h3>
-          <p>수학철학을 오랫동안 공부해 온 한 사람이 인공지능의 시대를 맞이하면서, 수학은 어떤 학문이며 앞으로 어떤 학문으로 남게 될 것인가를 묻고 사유한 기록.</p>
-          <span class="btn-inquiry">재고 문의</span>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- 출판 과정 -->
+<!-- 출판 신청 -->
 <section id="publish">
-  <div class="section-inner">
-    <div class="section-center">
-      <div class="section-label">PUBLISHING</div>
-      <h2 class="section-title">지오북스 출판 과정 🌱</h2>
-      <p style="margin:0;font-size:16px;color:#666;">좋은 원고가 독자와 만나는 여정, 지오북스가 함께합니다.</p>
-    </div>
-    <div class="publish-box">
-      <h3>출판 문의 안내</h3>
-      <div class="publish-steps">
-        <div class="step-item">
-          <div class="step-num" style="background:#3a7d44;">1</div>
-          <div class="step-content">
-            <strong>견적 및 상담</strong>
-            <span>홈페이지 출판문의, 메일(emotion-books@naver.com) 상담</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#3a7d44;">2</div>
-          <div class="step-content">
-            <strong>원고 전송</strong>
-            <span>메일이나 홈페이지 문의를 통해 첨부 (수기 원고는 우편/방문 전달)</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#3a7d44;">3</div>
-          <div class="step-content">
-            <strong>출판 진행 시작</strong>
-            <span>견적서 합의 및 계약서 작성</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#3a7d44;">4</div>
-          <div class="step-content">
-            <strong>원고 교정</strong>
-            <span>교정팀의 오탈자·맞춤법 수정 및 저자와의 소통</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#5a9a60;">5</div>
-          <div class="step-content">
-            <strong>표지·내지 디자인</strong>
-            <span>담당 디자이너의 작업 진행 (저자 피드백 총 3회)</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#5a9a60;">6</div>
-          <div class="step-content">
-            <strong>인쇄 및 제본</strong>
-            <span>저자 최종 승인 후 인쇄 진행 (약 7~10일 소요)</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#7ab87a;">7</div>
-          <div class="step-content">
-            <strong>도서 납품</strong>
-            <span>제본 완료 후 확인을 거쳐 저자에게 배송 (약 1~3일 소요)</span>
-          </div>
-        </div>
-        <div class="step-item">
-          <div class="step-num" style="background:#7ab87a;">8</div>
-          <div class="step-content">
-            <strong>서점 유통</strong>
-            <span>유통 계약 체결 후 온·오프라인 서점 진열 (온라인 1~2일, 오프라인 2~3일)</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="publish-cta">
-      <a href="mailto:emotion-books@naver.com" class="btn-email">출판 문의 이메일 보내기</a>
-    </div>
+  <div class="section-inner" style="text-align:center;">
+    <div class="section-label">PUBLISHING</div>
+    <h2 class="section-title">출판 문의</h2>
+    <p style="margin:0 0 32px;font-size:16px;color:#666;">좋은 원고가 독자와 만나는 여정, 지오북스가 함께합니다.</p>
+    <a href="mailto:emotion-books@naver.com" style="display:inline-block;background:#3a7d44;color:#fff;font-size:16px;font-weight:600;padding:16px 48px;border-radius:8px;">출판 문의 이메일 보내기</a>
   </div>
 </section>
 
 <!-- 푸터 -->
-<footer id="contact">
+<footer>
   <div class="footer-inner">
     <div class="footer-grid">
       <div class="footer-brand">
@@ -507,26 +276,24 @@
           <div class="footer-logo-icon">gb</div>
           <span class="footer-logo-text">지오북스</span>
         </div>
-        <p>지오북스는 좋은 책이 세상을 바꾼다고 믿습니다.<br>
-        정성과 책임을 다해, 지식과 감동을 전하는 책을 만듭니다.</p>
-        <a href="mailto:emotion-books@naver.com" style="color:#3a7d44;font-size:14px;font-weight:500;">emotion-books@naver.com</a>
+        <p>지오북스는 좋은 책이 세상을 바꾼다고 믿습니다.</p>
+        <a href="mailto:emotion-books@naver.com" style="color:#3a7d44;font-size:14px;">emotion-books@naver.com</a>
       </div>
       <div class="footer-info">
         <h4>회사 정보</h4>
         <div>
           <div>대표: 김남우</div>
           <div>주소: 경기도 파주시 상골길 339</div>
-          <div>(맥금동 557-24) 고려출판물류(內) 지오북스</div>
           <div>전화: 02-381-0706</div>
           <div>팩스: 02-371-0706</div>
         </div>
       </div>
       <div class="footer-links">
         <h4>바로가기</h4>
-        <a href="#company">회사안내</a>
-        <a href="#books">도서알림</a>
+        <a href="#books">도서목록</a>
+        <a href="#about">회사안내</a>
         <a href="#publish">출판신청</a>
-        <a href="mailto:emotion-books@naver.com">이메일 문의</a>
+        <a href="admin.html">관리자 페이지</a>
       </div>
     </div>
     <div class="footer-bottom">
@@ -536,5 +303,142 @@
   </div>
 </footer>
 
+<script>
+let allBooks = [];
+let filtered = [];
+let currentCategory = '전체';
+let currentSearch = '';
+const PAGE_SIZE = 20;
+let currentPage = 1;
+
+async function init() {
+  try {
+    const res = await fetch('books.json?' + Date.now());
+    const data = await res.json();
+    allBooks = data.books || [];
+  } catch(e) {
+    allBooks = [];
+  }
+  buildFilters();
+  applyFilter();
+  updateStats();
+}
+
+function buildFilters() {
+  const cats = [...new Set(allBooks.map(b => b.category).filter(Boolean))].sort();
+  const bar = document.getElementById('filterBar');
+  const searchWrap = bar.querySelector('.search-wrap');
+  cats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.textContent = cat;
+    btn.onclick = () => setFilter(cat);
+    bar.insertBefore(btn, searchWrap);
+  });
+}
+
+function setFilter(cat) {
+  currentCategory = cat;
+  currentPage = 1;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === cat);
+  });
+  applyFilter();
+}
+
+function onSearch() {
+  currentSearch = document.getElementById('searchInput').value.trim();
+  currentPage = 1;
+  applyFilter();
+}
+
+function applyFilter() {
+  filtered = allBooks.filter(b => {
+    const catOk = currentCategory === '전체' || b.category === currentCategory;
+    const q = currentSearch.toLowerCase();
+    const searchOk = !q || (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q);
+    return catOk && searchOk;
+  });
+  document.getElementById('bookCountText').textContent =
+    `총 ${allBooks.length}권 중 ${filtered.length}권 표시`;
+  renderPage();
+}
+
+function renderPage() {
+  const grid = document.getElementById('booksGrid');
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const slice = filtered.slice(start, start + PAGE_SIZE);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-result" style="grid-column:1/-1">검색 결과가 없습니다.</div>';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  grid.innerHTML = slice.map(b => {
+    const statusClass = 's-' + (b.status || '판매중');
+    const statusLabel = b.status || '판매중';
+    const coverTitle = (b.title || '').substring(0, 16);
+    const buyBtn = b.purchaseUrl
+      ? `<a href="${b.purchaseUrl}" target="_blank" class="btn-buy-sm">구매</a>`
+      : `<span class="status-badge ${statusClass}">${statusLabel}</span>`;
+    return `
+      <div class="book-card">
+        <div class="book-cover" style="background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'});">
+          <div class="book-cover-inner">
+            <div class="book-cover-label">${b.coverLabel||b.category||''}</div>
+            <div class="book-cover-title">${coverTitle}</div>
+          </div>
+        </div>
+        <div class="book-info">
+          <div class="book-category">${b.category||''}</div>
+          <h3 class="book-title" title="${b.title||''}">${b.title||''}</h3>
+          <div class="book-author">${b.author||''} · ${b.publisher||'지오북스'}</div>
+          <div class="book-footer">
+            <span class="book-price">${b.price||''}</span>
+            ${buyBtn}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length / PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+  if (total <= 1) { pag.innerHTML = ''; return; }
+  let html = '';
+  html += `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || Math.abs(i - currentPage) <= 2) {
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - currentPage) === 3) {
+      html += `<span style="padding:0 4px;color:#aaa">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>›</button>`;
+  pag.innerHTML = html;
+}
+
+function goPage(p) {
+  const total = Math.ceil(filtered.length / PAGE_SIZE);
+  if (p < 1 || p > total) return;
+  currentPage = p;
+  renderPage();
+  document.getElementById('books').scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = allBooks.length;
+  document.getElementById('statNew').textContent = allBooks.filter(b => b.status === '신간').length;
+  const cats = new Set(allBooks.map(b => b.category).filter(Boolean));
+  document.getElementById('statCat').textContent = cats.size;
+}
+
+init();
+</script>
 </body>
 </html>
