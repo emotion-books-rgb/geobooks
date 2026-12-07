@@ -501,9 +501,12 @@ function bookCardHTML(b) {
           <div class="book-cover-title">${coverTitle}</div>
         </div>
        </div>`;
-  const kyoboUrl = b.isbn
-    ? `https://search.kyobobook.co.kr/search?keyword=${encodeURIComponent(b.isbn)}`
-    : `https://search.kyobobook.co.kr/search?keyword=${encodeURIComponent(b.title||'')}`;
+  // 교보문고 링크: 시트에 저장된 상품URL 우선, 없으면 ISBN 검색, 없으면 제목 검색
+  const kyoboUrl = b.kyoboUrl
+    ? b.kyoboUrl
+    : b.isbn
+      ? `https://product.kyobobook.co.kr/detail/S000${b.isbn}`
+      : `https://search.kyobobook.co.kr/search?keyword=${encodeURIComponent(b.title||'')}`;
   return `
     <a href="${kyoboUrl}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
     <div class="book-card">
