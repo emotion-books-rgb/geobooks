@@ -596,10 +596,13 @@ function applyAll() {
     const srchOk = !q || (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q);
     return catOk && srchOk;
   });
-  if (currentSort === 'year-new') list = [...list].sort((a,b) => (b.year||0)-(a.year||0));
-  else if (currentSort === 'year-old') list = [...list].sort((a,b) => (a.year||9999)-(b.year||9999));
+  // 날짜 문자열에서 숫자만 추출해 비교 (예: "2024.03" → 202403)
+  function dateNum(b) { return parseInt(String(b.date||'').replace(/[^0-9]/g,'')) || 0; }
+  if (currentSort === 'year-new') list = [...list].sort((a,b) => dateNum(b)-dateNum(a));
+  else if (currentSort === 'year-old') list = [...list].sort((a,b) => dateNum(a)-dateNum(b));
   else if (currentSort === 'title') list = [...list].sort((a,b) => (a.title||'').localeCompare(b.title||'','ko'));
-  else if (currentSort === 'new-first') list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0));
+  else if (currentSort === 'new-first') list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
+  else /* default */ list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
 
   document.getElementById('resultCount').textContent = `${list.length}권`;
   const start = (currentPage-1)*PAGE;
