@@ -492,7 +492,7 @@ function bookCardHTML(b) {
   const imgUrl = toDriveThumb(b.coverUrl);
   const coverHTML = b.coverUrl
     ? `<div class="book-cover" style="background:#f0ede8;padding:8px;">
-        <img src="${imgUrl}" alt="${b.title}" style="height:134px;max-width:100%;object-fit:contain;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
+        <img src="${imgUrl}" alt="${b.title}" style="width:100%;height:134px;object-fit:cover;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
           onerror="this.style.display='none'"
        </div>`
     : `<div class="book-cover" style="background:linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2});">
