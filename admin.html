@@ -323,6 +323,14 @@
       <div class="cover-auto-hint" id="coverAutoHint">✅ ISBN 입력 시 저장 후 표지 이미지가 자동으로 등록됩니다.</div>
     </div>
 
+    <div class="form-row">
+      <label>표지 이미지 URL <span style="font-weight:400;color:#aaa;">(직접 입력 — 선택사항)</span></label>
+      <input type="text" id="f-coverUrl" placeholder="https://... 이미지 URL 직접 입력" oninput="onCoverUrlInput()">
+      <div id="coverPreview" style="margin-top:8px;display:none;">
+        <img id="coverPreviewImg" src="" style="height:100px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,0.1);" onerror="this.parentElement.style.display='none'">
+      </div>
+    </div>
+
     <div class="modal-footer">
       <button class="btn btn-gray" onclick="closeModal()">취소</button>
       <span class="saving-msg" id="savingMsg">저장 중...</span>
@@ -475,13 +483,27 @@ function renderTable() {
 //  모달 — 열기 / 닫기
 // ══════════════════════════════════
 function resetForm() {
-  ['f-title','f-author','f-price','f-date','f-isbn'].forEach(id => {
+  ['f-title','f-author','f-price','f-date','f-isbn','f-coverUrl'].forEach(id => {
     document.getElementById(id).value = '';
   });
   document.getElementById('f-category').value = 'GeoGebra';
   document.getElementById('f-isnew').value = '';
   document.getElementById('editNum').value = '';
   document.getElementById('coverAutoHint').style.display = 'none';
+  document.getElementById('coverPreview').style.display = 'none';
+  document.getElementById('coverPreviewImg').src = '';
+}
+
+function onCoverUrlInput() {
+  const url = document.getElementById('f-coverUrl').value.trim();
+  const preview = document.getElementById('coverPreview');
+  const img = document.getElementById('coverPreviewImg');
+  if (url) {
+    img.src = url;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
 }
 
 function openAddModal() {
@@ -503,6 +525,11 @@ function openEditModal(num) {
   document.getElementById('f-date').value = b.date || '';
   document.getElementById('f-isbn').value = b.isbn || '';
   document.getElementById('f-isnew').value = b.isNew || '';
+  document.getElementById('f-coverUrl').value = b.coverUrl || '';
+  if (b.coverUrl) {
+    document.getElementById('coverPreviewImg').src = b.coverUrl;
+    document.getElementById('coverPreview').style.display = 'block';
+  }
 
   // 분야 select
   const catSel = document.getElementById('f-category');
@@ -553,7 +580,8 @@ async function saveBook() {
     price:    document.getElementById('f-price').value.trim(),
     date:     document.getElementById('f-date').value.trim(),
     isbn:     document.getElementById('f-isbn').value.trim(),
-    isNew:    document.getElementById('f-isnew').value
+    isNew:    document.getElementById('f-isnew').value,
+    coverUrl: document.getElementById('f-coverUrl').value.trim()
   };
 
   const saveBtn = document.getElementById('saveBtn');
