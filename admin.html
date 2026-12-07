@@ -35,19 +35,19 @@
   .login-btn:hover { background: #2d6235; }
   .login-error { color: #e53e3e; font-size: 13px; margin-top: 12px; display: none; }
   #admin-wrap { display: none; }
+
   header {
     background: #3a7d44; color: #fff; padding: 16px 32px;
     display: flex; align-items: center; justify-content: space-between;
   }
   header h1 { margin: 0; font-size: 20px; font-weight: 700; }
   header span { font-size: 13px; opacity: 0.8; }
-  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
-  .toolbar {
-    display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;
-  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
   .btn {
     padding: 10px 20px; border: none; border-radius: 8px;
     font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background 0.2s;
   }
   .btn-green { background: #3a7d44; color: #fff; }
   .btn-green:hover { background: #2d6235; }
@@ -57,29 +57,70 @@
   .btn-gray:hover { background: #ccc; }
   .btn-red { background: #e53e3e; color: #fff; }
   .btn-red:hover { background: #c53030; }
+  .btn-orange { background: #e06020; color: #fff; }
+  .btn-orange:hover { background: #c04010; }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* 상단 패널 */
+  .top-panel {
+    background: #fff; border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;
+    border-left: 4px solid #3a7d44;
+  }
+  .top-panel h3 { margin: 0 0 12px; font-size: 15px; color: #3a7d44; }
+  .top-panel .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .top-panel input[type=text] {
+    flex: 1; min-width: 260px; padding: 9px 14px; border: 1.5px solid #ddd;
+    border-radius: 8px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .top-panel input[type=text]:focus { border-color: #3a7d44; }
+
+  .kakao-panel {
+    background: #fff; border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;
+    border-left: 4px solid #e06020;
+  }
+  .kakao-panel h3 { margin: 0 0 12px; font-size: 15px; color: #e06020; }
+  .kakao-panel .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .kakao-panel input[type=text] {
+    flex: 1; min-width: 260px; padding: 9px 14px; border: 1.5px solid #ddd;
+    border-radius: 8px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .kakao-panel input[type=text]:focus { border-color: #e06020; }
+
+  .progress-bar { margin-top: 12px; background: #f0f0f0; border-radius: 8px; height: 10px; overflow: hidden; display: none; }
+  .progress-fill { height: 100%; background: #3a7d44; transition: width 0.3s; border-radius: 8px; }
+  .progress-label { font-size: 12px; color: #666; margin-top: 6px; }
+
+  .toolbar {
+    display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;
+  }
+
+  /* 상태 메시지 */
+  .status-msg {
+    padding: 10px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none;
+  }
+  .status-msg.info { background: #e8f4e8; color: #2d6235; border: 1px solid #b0d4b0; display: block; }
+  .status-msg.error { background: #fff0f0; color: #c53030; border: 1px solid #f0b0b0; display: block; }
+  .status-msg.loading { background: #e8f0ff; color: #2d4a8e; border: 1px solid #b0c4f0; display: block; }
 
   .books-table { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
   table { width: 100%; border-collapse: collapse; }
-  th { background: #f4f8f4; padding: 14px 16px; text-align: left; font-size: 13px; font-weight: 600; color: #444; border-bottom: 2px solid #e8e8e8; }
-  td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  th { background: #f4f8f4; padding: 12px 14px; text-align: left; font-size: 13px; font-weight: 600; color: #444; border-bottom: 2px solid #e8e8e8; white-space: nowrap; }
+  td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: #fafaf8; }
   .cover-preview {
     width: 36px; height: 50px; border-radius: 4px;
     display: flex; align-items: center; justify-content: center;
     font-size: 8px; color: #fff; font-weight: 600; text-align: center;
-    line-height: 1.2;
+    line-height: 1.2; background: linear-gradient(135deg, #2d4f8e, #1a3060);
   }
-  .status-badge {
-    display: inline-block; padding: 4px 10px; border-radius: 20px;
-    font-size: 11px; font-weight: 600;
-  }
-  .status-판매중 { background: #e8f4e8; color: #3a7d44; }
-  .status-신간 { background: #fff0e8; color: #e06020; }
-  .status-출시예정 { background: #e8f0ff; color: #3a5a9e; }
-  .status-재고문의 { background: #f4e8ff; color: #6a3a9e; }
-  .td-actions { display: flex; gap: 8px; }
+  .cover-img { width: 36px; height: 50px; object-fit: cover; border-radius: 4px; display: block; }
+  .badge-new { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #fff0e8; color: #e06020; }
+  .td-actions { display: flex; gap: 6px; }
+  .empty { text-align: center; padding: 60px; color: #aaa; }
+  .isbn-cell { font-size: 11px; color: #888; font-family: monospace; }
 
   /* 모달 */
   .modal-overlay {
@@ -104,43 +145,7 @@
   .form-row textarea { resize: vertical; min-height: 80px; }
   .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
-  .color-row { display: flex; gap: 8px; align-items: center; }
-  .color-row input[type="color"] { width: 44px; height: 36px; padding: 2px; border-radius: 6px; border: 1px solid #ddd; cursor: pointer; }
-
-  .notice {
-    background: #fffbeb; border: 1px solid #f0d060; border-radius: 10px;
-    padding: 14px 18px; margin-bottom: 24px; font-size: 14px; color: #7a6020;
-  }
-  .notice strong { color: #5a4010; }
-
-  .import-area { margin-bottom: 24px; }
-  .import-area textarea {
-    width: 100%; height: 120px; padding: 12px; border: 1px solid #ddd; border-radius: 8px;
-    font-size: 12px; font-family: monospace; resize: vertical; outline: none;
-  }
-  .empty { text-align: center; padding: 60px; color: #aaa; }
-
-  /* 알라딘 표지 */
-  .aladin-panel {
-    background: #fff; border-radius: 12px; padding: 20px 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px;
-    border-left: 4px solid #e06020;
-  }
-  .aladin-panel h3 { margin: 0 0 12px; font-size: 15px; color: #e06020; }
-  .aladin-panel .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .aladin-panel input[type=text] {
-    flex: 1; min-width: 260px; padding: 9px 14px; border: 1.5px solid #ddd;
-    border-radius: 8px; font-size: 13px; font-family: inherit; outline: none;
-  }
-  .aladin-panel input[type=text]:focus { border-color: #e06020; }
-  .btn-orange { background: #e06020; color: #fff; }
-  .btn-orange:hover { background: #c04010; }
-  .progress-bar {
-    margin-top: 12px; background: #f0f0f0; border-radius: 8px; height: 10px; overflow: hidden; display: none;
-  }
-  .progress-fill { height: 100%; background: #3a7d44; transition: width 0.3s; border-radius: 8px; }
-  .progress-label { font-size: 12px; color: #666; margin-top: 6px; }
-  .cover-img { width: 36px; height: 50px; object-fit: cover; border-radius: 4px; display: block; }
+  .saving-indicator { font-size: 13px; color: #3a7d44; display: none; }
 </style>
 </head>
 <body>
@@ -168,13 +173,23 @@
 
 <header>
   <h1>📚 지오북스 도서 관리자</h1>
-  <span>books.json을 수정하여 홈페이지 도서 목록을 관리합니다 &nbsp;|&nbsp; <a href="#" onclick="doLogout()" style="color:#fff;opacity:0.8;">로그아웃</a></span>
+  <span>구글 시트 연동 &nbsp;|&nbsp; <a href="#" onclick="doLogout()" style="color:#fff;opacity:0.8;">로그아웃</a></span>
 </header>
 
 <div class="container">
 
-  <!-- 알라딘 표지 패널 -->
-  <div class="aladin-panel">
+  <!-- Apps Script 설정 패널 -->
+  <div class="top-panel">
+    <h3>⚙️ 구글 Apps Script 연결 설정</h3>
+    <div class="row">
+      <input type="text" id="appsScriptUrl" placeholder="Apps Script 배포 URL 입력">
+      <button class="btn btn-green" onclick="saveScriptUrl()">저장</button>
+      <button class="btn btn-blue" onclick="loadBooksFromSheet()">🔄 시트에서 불러오기</button>
+    </div>
+  </div>
+
+  <!-- 카카오 표지 패널 -->
+  <div class="kakao-panel">
     <h3>🖼️ 카카오 책 검색 — 표지 자동 가져오기</h3>
     <div class="row">
       <input type="text" id="ttbKeyInput" placeholder="카카오 REST API 키 입력 (developers.kakao.com에서 발급)">
@@ -185,40 +200,32 @@
     <div class="progress-label" id="progressLabel"></div>
   </div>
 
-  <div class="notice">
-    <strong>사용 방법:</strong> 아래에서 도서를 추가·수정·삭제한 후, <strong>「JSON 저장 (다운로드)」</strong> 버튼을 눌러 books.json 파일을 받으세요.
-    그 파일을 GitHub의 <code>geobooks</code> 저장소에 올리면 홈페이지에 자동 반영됩니다.
-  </div>
+  <!-- 상태 메시지 -->
+  <div class="status-msg" id="statusMsg"></div>
 
   <div class="toolbar">
     <button class="btn btn-green" onclick="openAddModal()">+ 새 도서 추가</button>
-    <button class="btn btn-blue" onclick="downloadJSON()">📥 JSON 저장 (다운로드)</button>
-    <button class="btn btn-gray" onclick="document.getElementById('importArea').style.display = document.getElementById('importArea').style.display === 'none' ? 'block' : 'none'">📤 JSON 불러오기</button>
     <span style="margin-left:auto;font-size:13px;color:#666;">총 <strong id="bookCount">0</strong>권</span>
-  </div>
-
-  <div class="import-area" id="importArea" style="display:none;">
-    <p style="margin:0 0 8px;font-size:13px;color:#666;">books.json 내용을 아래에 붙여넣고 불러오기를 클릭하세요.</p>
-    <textarea id="importText" placeholder='{"books": [...]}'>
-    </textarea>
-    <button class="btn btn-gray btn-sm" style="margin-top:8px;" onclick="importJSON()">불러오기</button>
   </div>
 
   <div class="books-table">
     <table>
       <thead>
         <tr>
+          <th>번호</th>
           <th>표지</th>
-          <th>제목</th>
-          <th>저자</th>
-          <th>분류</th>
-          <th>상태</th>
-          <th>연도</th>
+          <th>도서명</th>
+          <th>저자명</th>
+          <th>분야</th>
+          <th>정가</th>
+          <th>출판날짜</th>
+          <th>ISBN</th>
+          <th>신간</th>
           <th>관리</th>
         </tr>
       </thead>
       <tbody id="booksTableBody">
-        <tr><td colspan="7" class="empty">도서 데이터를 불러오는 중...</td></tr>
+        <tr><td colspan="10" class="empty">Apps Script URL을 입력하고 「시트에서 불러오기」를 클릭하세요.</td></tr>
       </tbody>
     </table>
   </div>
@@ -228,20 +235,21 @@
 <div class="modal-overlay" id="bookModal">
   <div class="modal">
     <h2 id="modalTitle">도서 추가</h2>
-    <input type="hidden" id="editId">
+    <input type="hidden" id="editNum">
     <div class="form-row">
-      <label>제목 *</label>
-      <input type="text" id="f-title" placeholder="예: 지오지브라 바이블 제4판">
+      <label>도서명 *</label>
+      <input type="text" id="f-title" placeholder="예: 고려대 교양한국어 1">
     </div>
     <div class="form-row">
-      <label>저자</label>
-      <input type="text" id="f-author" placeholder="예: 지오북스 편집부">
+      <label>저자명</label>
+      <input type="text" id="f-author" placeholder="예: 류선숙외">
     </div>
     <div class="form-row-2">
       <div class="form-row">
-        <label>분류</label>
+        <label>분야</label>
         <select id="f-category">
           <option>GeoGebra</option>
+          <option>교양강좌</option>
           <option>교양수학</option>
           <option>수학철학</option>
           <option>수학교육</option>
@@ -250,45 +258,31 @@
         </select>
       </div>
       <div class="form-row">
-        <label>상태</label>
-        <select id="f-status">
-          <option>판매중</option>
-          <option>신간</option>
-          <option>출시예정</option>
-          <option>재고문의</option>
-          <option>절판</option>
+        <label>신간 여부</label>
+        <select id="f-isnew">
+          <option value="">-</option>
+          <option value="신간">신간</option>
+          <option value="출간예정">출간예정</option>
         </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <label>소개글</label>
-      <textarea id="f-desc" placeholder="책에 대한 간단한 설명을 입력하세요."></textarea>
-    </div>
-    <div class="form-row">
-      <label>표지 레이블 (표지 위에 표시되는 짧은 텍스트)</label>
-      <input type="text" id="f-label" placeholder="예: GEOGEBRA">
-    </div>
-    <div class="form-row">
-      <label>표지 색상</label>
-      <div class="color-row">
-        <input type="color" id="f-color" value="#2d4f8e">
-        <span style="font-size:13px;color:#666;">메인 색상</span>
-        <input type="color" id="f-subcolor" value="#1a3060" style="margin-left:12px;">
-        <span style="font-size:13px;color:#666;">서브 색상</span>
       </div>
     </div>
     <div class="form-row-2">
       <div class="form-row">
-        <label>출판 연도</label>
-        <input type="number" id="f-year" placeholder="2024" min="2000" max="2099">
+        <label>정가</label>
+        <input type="text" id="f-price" placeholder="예: 17,000원">
       </div>
       <div class="form-row">
-        <label>구매 링크 (없으면 빈칸)</label>
-        <input type="text" id="f-url" placeholder="https://...">
+        <label>출판날짜</label>
+        <input type="text" id="f-date" placeholder="예: 2024년 09월 15일">
       </div>
+    </div>
+    <div class="form-row">
+      <label>ISBN</label>
+      <input type="text" id="f-isbn" placeholder="13자리 숫자">
     </div>
     <div class="modal-actions">
       <button class="btn btn-gray" onclick="closeModal()">취소</button>
+      <span class="saving-indicator" id="savingIndicator">저장 중...</span>
       <button class="btn btn-green" onclick="saveBook()">저장</button>
     </div>
   </div>
@@ -296,8 +290,211 @@
 
 <script>
 let books = [];
+const ADMIN_ID = 'geobooks';
+const ADMIN_PW = 'geo1234';
 
-// ── 카카오 REST API 키 ──
+// ── 로그인 ──
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value.trim();
+  if (id === ADMIN_ID && pw === ADMIN_PW) {
+    sessionStorage.setItem('geobooks_admin', 'true');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-wrap').style.display = 'block';
+    initAdmin();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('geobooks_admin');
+  location.reload();
+}
+
+// ── 초기화 ──
+function initAdmin() {
+  const savedUrl = localStorage.getItem('appsScriptUrl');
+  if (savedUrl) document.getElementById('appsScriptUrl').value = savedUrl;
+
+  const savedKey = localStorage.getItem('kakaoApiKey');
+  if (savedKey) document.getElementById('ttbKeyInput').value = savedKey;
+
+  if (savedUrl) loadBooksFromSheet();
+}
+
+// ── Apps Script URL 저장 ──
+function saveScriptUrl() {
+  const url = document.getElementById('appsScriptUrl').value.trim();
+  if (!url) { alert('Apps Script URL을 입력해주세요.'); return; }
+  localStorage.setItem('appsScriptUrl', url);
+  showStatus('URL이 저장되었습니다.', 'info');
+}
+
+function getScriptUrl() {
+  return document.getElementById('appsScriptUrl').value.trim() || localStorage.getItem('appsScriptUrl') || '';
+}
+
+// ── 시트에서 도서 불러오기 ──
+async function loadBooksFromSheet() {
+  const url = getScriptUrl();
+  if (!url) {
+    showStatus('Apps Script URL을 먼저 입력하고 저장해주세요.', 'error');
+    return;
+  }
+  showStatus('구글 시트에서 도서 목록을 불러오는 중...', 'loading');
+  try {
+    const res = await fetch(`${url}?action=getBooks`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+    books = json.books || [];
+    renderTable();
+    showStatus(`✅ ${books.length}권의 도서를 불러왔습니다.`, 'info');
+  } catch(e) {
+    showStatus(`❌ 불러오기 실패: ${e.message}`, 'error');
+  }
+}
+
+// ── 테이블 렌더링 ──
+function renderTable() {
+  document.getElementById('bookCount').textContent = books.length;
+  const tbody = document.getElementById('booksTableBody');
+  if (books.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty">등록된 도서가 없습니다.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = books.map((b) => `
+    <tr>
+      <td style="color:#888;font-size:12px;">${b.num}</td>
+      <td>
+        ${b.coverUrl
+          ? `<img src="${b.coverUrl}" class="cover-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="표지"><div class="cover-preview" style="display:none;">${(b.title||'').substring(0,4)}</div>`
+          : `<div class="cover-preview">${(b.title||'').substring(0,4)}</div>`
+        }
+      </td>
+      <td><strong>${b.title}</strong></td>
+      <td>${b.author||'-'}</td>
+      <td>${b.category||'-'}</td>
+      <td>${b.price||'-'}</td>
+      <td style="font-size:12px;color:#666;">${b.date||'-'}</td>
+      <td class="isbn-cell">${b.isbn||'-'}</td>
+      <td>${b.isNew ? `<span class="badge-new">${b.isNew}</span>` : '-'}</td>
+      <td>
+        <div class="td-actions">
+          <button class="btn btn-gray btn-sm" onclick="openEditModal('${b.num}')">수정</button>
+          <button class="btn btn-red btn-sm" onclick="deleteBook('${b.num}', '${(b.title||'').replace(/'/g,"\\'")}')">삭제</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ── 모달 열기 ──
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = '도서 추가';
+  document.getElementById('editNum').value = '';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-author').value = '';
+  document.getElementById('f-category').value = 'GeoGebra';
+  document.getElementById('f-isnew').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-isbn').value = '';
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function openEditModal(num) {
+  const b = books.find(x => String(x.num) === String(num));
+  if (!b) return;
+  document.getElementById('modalTitle').textContent = '도서 수정';
+  document.getElementById('editNum').value = b.num;
+  document.getElementById('f-title').value = b.title||'';
+  document.getElementById('f-author').value = b.author||'';
+  // 분야 select — 없는 값이면 추가
+  const catSel = document.getElementById('f-category');
+  let found = false;
+  for (let i = 0; i < catSel.options.length; i++) {
+    if (catSel.options[i].value === b.category) { catSel.selectedIndex = i; found = true; break; }
+  }
+  if (!found && b.category) {
+    const opt = document.createElement('option');
+    opt.value = b.category; opt.textContent = b.category;
+    catSel.appendChild(opt); catSel.value = b.category;
+  }
+  document.getElementById('f-isnew').value = b.isNew||'';
+  document.getElementById('f-price').value = b.price||'';
+  document.getElementById('f-date').value = b.date||'';
+  document.getElementById('f-isbn').value = b.isbn||'';
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('bookModal').classList.remove('open');
+}
+
+// ── 저장 (추가/수정) ──
+async function saveBook() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('도서명을 입력해주세요.'); return; }
+
+  const url = getScriptUrl();
+  if (!url) { alert('Apps Script URL을 먼저 설정해주세요.'); return; }
+
+  const editNum = document.getElementById('editNum').value;
+  const bookData = {
+    num: editNum ? parseInt(editNum) : 0,
+    category: document.getElementById('f-category').value,
+    title,
+    author: document.getElementById('f-author').value.trim(),
+    price: document.getElementById('f-price').value.trim(),
+    date: document.getElementById('f-date').value.trim(),
+    isbn: document.getElementById('f-isbn').value.trim(),
+    isNew: document.getElementById('f-isnew').value
+  };
+
+  document.getElementById('savingIndicator').style.display = 'inline';
+
+  try {
+    const res = await fetch(`${url}?action=saveBook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bookData)
+    });
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    closeModal();
+    showStatus(`✅ 저장 완료! (${json.action === 'added' ? '새 도서 추가' : '수정'})`, 'info');
+    await loadBooksFromSheet(); // 시트에서 다시 로드
+  } catch(e) {
+    showStatus(`❌ 저장 실패: ${e.message}`, 'error');
+  } finally {
+    document.getElementById('savingIndicator').style.display = 'none';
+  }
+}
+
+// ── 삭제 ──
+async function deleteBook(num, title) {
+  if (!confirm(`"${title}"을(를) 삭제하시겠습니까?\n\n구글 시트에서도 삭제됩니다.`)) return;
+
+  const url = getScriptUrl();
+  if (!url) { alert('Apps Script URL을 먼저 설정해주세요.'); return; }
+
+  showStatus('삭제 중...', 'loading');
+  try {
+    const res = await fetch(`${url}?action=deleteBook&num=${num}`);
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    showStatus(`✅ 삭제 완료!`, 'info');
+    await loadBooksFromSheet();
+  } catch(e) {
+    showStatus(`❌ 삭제 실패: ${e.message}`, 'error');
+  }
+}
+
+// ── 카카오 표지 ──
 function saveTTBKey() {
   const key = document.getElementById('ttbKeyInput').value.trim();
   if (!key) { alert('REST API 키를 입력해주세요.'); return; }
@@ -309,12 +506,12 @@ function getTTBKey() {
   return document.getElementById('ttbKeyInput').value.trim() || localStorage.getItem('kakaoApiKey') || '';
 }
 
-// ISBN으로 카카오 책 검색 API → 표지 URL 반환
 async function fetchCoverByISBN(isbn, apiKey) {
   if (!isbn || !apiKey) return null;
+  const url = getScriptUrl();
+  if (!url) return null;
   try {
-     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2djEIpEyo9AzExfD2TWmEck0PPodYdUZiqIK4xSSKf5Vihazdk8d964_gdJvtdlDXAA/exec';
-    const proxyUrl = `${APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(isbn)}&key=${encodeURIComponent(apiKey)}`;
+    const proxyUrl = `${url}?action=kakaoBook&query=${encodeURIComponent(isbn)}&key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(proxyUrl);
     if (!res.ok) return null;
     const json = await res.json();
@@ -326,223 +523,58 @@ async function fetchCoverByISBN(isbn, apiKey) {
   }
 }
 
-// 전체 표지 일괄 가져오기
 async function fetchAllCovers() {
   const apiKey = getTTBKey();
   if (!apiKey) { alert('카카오 REST API 키를 먼저 입력해주세요.'); return; }
+  if (books.length === 0) { alert('먼저 시트에서 도서를 불러오세요.'); return; }
 
   const bar = document.getElementById('progressBar');
   const fill = document.getElementById('progressFill');
   const label = document.getElementById('progressLabel');
   bar.style.display = 'block';
 
-  // ISBN 있는 도서만
   const targets = books.map((b, i) => ({ b, i })).filter(({ b }) => b.isbn && b.isbn.length >= 10);
   let done = 0, success = 0;
 
   for (const { b, i } of targets) {
     label.textContent = `처리 중: ${done + 1} / ${targets.length} — "${b.title}"`;
-    const url = await fetchCoverByISBN(b.isbn, apiKey);
-    if (url) {
-      books[i].coverUrl = url;
+    const coverUrl = await fetchCoverByISBN(b.isbn, apiKey);
+    if (coverUrl) {
+      books[i].coverUrl = coverUrl;
       success++;
     }
     done++;
     fill.style.width = Math.round(done / targets.length * 100) + '%';
-    // 카카오 API 호출 간격 (100ms)
-    await new Promise(r => setTimeout(r, 100));
+    await new Promise(r => setTimeout(r, 150));
   }
 
-  label.textContent = `완료! ${success}권 표지 업데이트됨 (${targets.length - success}권 미검색)`;
+  label.textContent = `완료! ${success}권 표지 업데이트됨`;
   renderTable();
-  alert(`표지 가져오기 완료!\n성공: ${success}권\n미검색: ${targets.length - success}권\n\n「JSON 저장」을 눌러 books.json을 다운로드하세요.`);
+  showStatus(`🖼️ 표지 가져오기 완료! 성공: ${success}권 / 미검색: ${targets.length - success}권`, 'info');
 }
 
-// 저장된 카카오 API 키 복원
-window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('kakaoApiKey');
-  if (saved) document.getElementById('ttbKeyInput').value = saved;
-});
-
-// 초기 로드 — books.json fetch
-async function loadBooks() {
-  try {
-    const res = await fetch('books.json?' + Date.now());
-    const data = await res.json();
-    books = data.books || [];
-  } catch(e) {
-    books = [];
-  }
-  renderTable();
+// ── 상태 메시지 ──
+function showStatus(msg, type) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.className = `status-msg ${type}`;
 }
 
-function renderTable() {
-  document.getElementById('bookCount').textContent = books.length;
-  const tbody = document.getElementById('booksTableBody');
-  if (books.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty">등록된 도서가 없습니다. 「+ 새 도서 추가」를 눌러 추가하세요.</td></tr>';
-    return;
-  }
-  tbody.innerHTML = books.map((b, i) => `
-    <tr>
-      <td>
-        ${b.coverUrl
-          ? `<img src="${b.coverUrl}" class="cover-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="표지"><div class="cover-preview" style="display:none;background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'})">${(b.coverLabel||b.title).substring(0,6)}</div>`
-          : `<div class="cover-preview" style="background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'})">${(b.coverLabel||b.title).substring(0,6)}</div>`
-        }
-      </td>
-      <td><strong>${b.title}</strong></td>
-      <td>${b.author||'-'}</td>
-      <td>${b.category||'-'}</td>
-      <td><span class="status-badge status-${b.status||'판매중'}">${b.status||'판매중'}</span></td>
-      <td>${b.year||'-'}</td>
-      <td>
-        <div class="td-actions">
-          <button class="btn btn-gray btn-sm" onclick="openEditModal(${i})">수정</button>
-          <button class="btn btn-red btn-sm" onclick="deleteBook(${i})">삭제</button>
-        </div>
-      </td>
-    </tr>
-  `).join('');
-}
-
-function openAddModal() {
-  document.getElementById('modalTitle').textContent = '도서 추가';
-  document.getElementById('editId').value = '';
-  document.getElementById('f-title').value = '';
-  document.getElementById('f-author').value = '';
-  document.getElementById('f-category').value = 'GeoGebra';
-  document.getElementById('f-status').value = '판매중';
-  document.getElementById('f-desc').value = '';
-  document.getElementById('f-label').value = '';
-  document.getElementById('f-color').value = '#2d4f8e';
-  document.getElementById('f-subcolor').value = '#1a3060';
-  document.getElementById('f-year').value = new Date().getFullYear();
-  document.getElementById('f-url').value = '';
-  document.getElementById('bookModal').classList.add('open');
-}
-
-function openEditModal(i) {
-  const b = books[i];
-  document.getElementById('modalTitle').textContent = '도서 수정';
-  document.getElementById('editId').value = i;
-  document.getElementById('f-title').value = b.title||'';
-  document.getElementById('f-author').value = b.author||'';
-  document.getElementById('f-category').value = b.category||'GeoGebra';
-  document.getElementById('f-status').value = b.status||'판매중';
-  document.getElementById('f-desc').value = b.description||'';
-  document.getElementById('f-label').value = b.coverLabel||'';
-  document.getElementById('f-color').value = b.coverColor||'#2d4f8e';
-  document.getElementById('f-subcolor').value = b.coverSubColor||'#1a3060';
-  document.getElementById('f-year').value = b.year||'';
-  document.getElementById('f-url').value = b.purchaseUrl||'';
-  document.getElementById('bookModal').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('bookModal').classList.remove('open');
-}
-
-function saveBook() {
-  const title = document.getElementById('f-title').value.trim();
-  if (!title) { alert('제목을 입력해주세요.'); return; }
-  const book = {
-    id: Date.now(),
-    title,
-    author: document.getElementById('f-author').value.trim(),
-    category: document.getElementById('f-category').value,
-    description: document.getElementById('f-desc').value.trim(),
-    coverColor: document.getElementById('f-color').value,
-    coverSubColor: document.getElementById('f-subcolor').value,
-    coverLabel: document.getElementById('f-label').value.trim(),
-    status: document.getElementById('f-status').value,
-    purchaseUrl: document.getElementById('f-url').value.trim(),
-    year: parseInt(document.getElementById('f-year').value) || new Date().getFullYear()
-  };
-  const editId = document.getElementById('editId').value;
-  if (editId !== '') {
-    book.id = books[parseInt(editId)].id;
-    books[parseInt(editId)] = book;
-  } else {
-    books.push(book);
-  }
-  closeModal();
-  renderTable();
-}
-
-function deleteBook(i) {
-  if (!confirm(`"${books[i].title}"을(를) 삭제하시겠습니까?`)) return;
-  books.splice(i, 1);
-  renderTable();
-}
-
-function downloadJSON() {
-  const data = JSON.stringify({ books }, null, 2);
-  const blob = new Blob([data], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'books.json';
-  a.click();
-}
-
-function importJSON() {
-  try {
-    const text = document.getElementById('importText').value.trim();
-    const data = JSON.parse(text);
-    if (!data.books) throw new Error('books 키가 없습니다');
-    books = data.books;
-    renderTable();
-    document.getElementById('importArea').style.display = 'none';
-    alert(`${books.length}권의 도서를 불러왔습니다.`);
-  } catch(e) {
-    alert('JSON 형식이 올바르지 않습니다: ' + e.message);
-  }
-}
-
-// 모달 외부 클릭 시 닫기
+// ── 모달 외부 클릭 닫기 ──
 document.getElementById('bookModal').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
 
-loadBooks();
+// ── 세션 체크 ──
+window.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('geobooks_admin') === 'true') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-wrap').style.display = 'block';
+    initAdmin();
+  }
+});
 </script>
 
 </div><!-- /admin-wrap -->
-
-<script>
-// 로그인 처리
-const ADMIN_ID = 'geobooks';
-const ADMIN_PW = 'geo1234';
-
-function checkLogin() {
-  return sessionStorage.getItem('geobooks_admin') === 'true';
-}
-
-function doLogin() {
-  const id = document.getElementById('login-id').value.trim();
-  const pw = document.getElementById('login-pw').value;
-  if (id === ADMIN_ID && pw === ADMIN_PW) {
-    sessionStorage.setItem('geobooks_admin', 'true');
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('admin-wrap').style.display = 'block';
-  } else {
-    document.getElementById('login-error').style.display = 'block';
-  }
-}
-
-function doLogout() {
-  sessionStorage.removeItem('geobooks_admin');
-  document.getElementById('admin-wrap').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
-  document.getElementById('login-id').value = '';
-  document.getElementById('login-pw').value = '';
-}
-
-// 페이지 로드 시 로그인 상태 확인
-if (checkLogin()) {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('admin-wrap').style.display = 'block';
-}
-</script>
 </body>
 </html>
