@@ -709,10 +709,12 @@ async function loadBooksFromSheet(scriptUrl) {
     title:    b.title    || b['도서명']   || '',
     author:   b.author   || b['저자명']   || '',
     price:    b.price    || b['정가']     || '',
+    date:     b.date     || b['출판날짜'] || '',
     year:     b.year     || (b.date ? parseInt(String(b.date).substring(0,4)) : '') || (b['출판날짜'] ? parseInt(String(b['출판날짜']).substring(0,4)) : ''),
     isbn:     b.isbn     || b['isbn']     || '',
     status:   b.status   || b.isNew      || b['신간']     || '판매중',
     coverUrl: b.coverUrl || b['coverUrl'] || '',
+    kyoboUrl: b.kyoboUrl || b['kyoboUrl'] || '',
   }));
 }
 
