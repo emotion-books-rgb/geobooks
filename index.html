@@ -121,7 +121,7 @@ nav {
 .book-card {
   background: #fff; border-radius: 12px; overflow: hidden;
   box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-  transition: transform 0.18s, box-shadow 0.18s; cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s; cursor: default;
 }
 .book-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
 .book-cover {
@@ -501,14 +501,7 @@ function bookCardHTML(b) {
           <div class="book-cover-title">${coverTitle}</div>
         </div>
        </div>`;
-  // 교보문고 링크: 시트에 저장된 상품URL 우선, 없으면 ISBN 검색, 없으면 제목 검색
-  const kyoboUrl = b.kyoboUrl
-    ? b.kyoboUrl
-    : b.isbn
-      ? `https://search.kyobobook.co.kr/search?keyword=${b.isbn}`
-      : `https://search.kyobobook.co.kr/search?keyword=${encodeURIComponent(b.title||'')}`;
   return `
-    <a href="${kyoboUrl}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
     <div class="book-card">
       ${coverHTML}
       <div class="book-info">
@@ -520,8 +513,7 @@ function bookCardHTML(b) {
           ${statusBadge(b)}
         </div>
       </div>
-    </div>
-    </a>`;
+    </div>`;
 }
 
 // ── 신간 섹션 ──
