@@ -560,7 +560,7 @@ function openEditModal(num) {
   document.getElementById('f-title').value = b.title || '';
   document.getElementById('f-author').value = b.author || '';
   document.getElementById('f-price').value = b.price || '';
-  document.getElementById('f-date').value = b.date || '';
+  document.getElementById('f-date').value = b.date ? formatDate(b.date) : '';
   document.getElementById('f-isbn').value = b.isbn || '';
   document.getElementById('f-isnew').value = b.isNew || '';
   document.getElementById('f-coverUrl').value = b.coverUrl || '';
@@ -765,10 +765,21 @@ const delay = ms => new Promise(r => setTimeout(r, ms));
 
 function formatDate(raw) {
   if (!raw) return '-';
-  // ISO 형식(2024-09-14T...) → 2024년 09월 14일
-  const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const s = String(raw);
+  // 이미 "2024년 09월 14일" 형식
+  if (s.includes('년')) return s;
+  // ISO 형식 (2024-09-14T...)
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) return `${m[1]}년 ${m[2]}월 ${m[3]}일`;
-  return raw;
+  // Date 객체 toString 형식 (Fri May 31 2024 ...)
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    const y = d.getFullYear();
+    const mo = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}년 ${mo}월 ${day}일`;
+  }
+  return s;
 }
 
 // 모달 외부 클릭 닫기
