@@ -247,6 +247,17 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </head>
 <body>
 
+<!-- ── Apps Script URL 설정 배너 ── -->
+<div id="scriptBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#1a3a5a;color:#fff;padding:12px 20px;text-align:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+  📋 구글 시트 연동을 위해 Apps Script URL을 입력해주세요.
+  <input id="bannerScriptInput" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+    style="margin:0 8px;padding:6px 12px;width:380px;max-width:50vw;border:none;border-radius:4px;font-size:13px;background:#fff;color:#333;">
+  <button onclick="saveScriptUrlFromBanner()"
+    style="padding:6px 16px;background:#4a9fd4;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:bold;">저장</button>
+  <button onclick="hideScriptBanner()"
+    style="margin-left:6px;padding:6px 12px;background:transparent;color:#aad;border:1px solid #aad;border-radius:4px;cursor:pointer;font-size:13px;">닫기</button>
+</div>
+
 <!-- ── 네비게이션 ── -->
 <nav>
   <a href="#" class="nav-logo">
@@ -641,13 +652,74 @@ function updateStats() {
   document.getElementById('aboutNew').textContent = newCnt;
 }
 
+// ── Apps Script URL (localStorage) ──
+function getAppsScriptUrl() {
+  return localStorage.getItem('appsScriptUrl') || '';
+}
+
+// ── Apps Script 설정 배너 ──
+function showScriptBanner() {
+  const banner = document.getElementById('scriptBanner');
+  if (banner) banner.style.display = 'block';
+}
+function hideScriptBanner() {
+  const banner = document.getElementById('scriptBanner');
+  if (banner) banner.style.display = 'none';
+}
+function saveScriptUrlFromBanner() {
+  const input = document.getElementById('bannerScriptInput');
+  if (!input) return;
+  const url = input.value.trim();
+  if (!url) { alert('Apps Script URL을 입력해주세요.'); return; }
+  localStorage.setItem('appsScriptUrl', url);
+  hideScriptBanner();
+  init();
+}
+
+// ── 구글 시트 도서 데이터 로드 ──
+async function loadBooksFromSheet(scriptUrl) {
+  const res = await fetch(scriptUrl + '?action=getBooks&t=' + Date.now());
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('Invalid response');
+  // Apps Script가 반환하는 배열을 index.html 형식으로 변환
+  return data.map(b => ({
+    num:      b.num      || b['번호']     || '',
+    category: b.category || b['분야']     || '',
+    title:    b.title    || b['도서명']   || '',
+    author:   b.author   || b['저자명']   || '',
+    price:    b.price    || b['정가']     || '',
+    year:     b.year     || (b['출판날짜'] ? parseInt(String(b['출판날짜']).substring(0,4)) : ''),
+    isbn:     b.isbn     || b['isbn']     || '',
+    status:   b.status   || b['신간']     || '판매중',
+    coverUrl: b.coverUrl || b['coverUrl'] || '',
+  }));
+}
+
 // ── 초기화 ──
 async function init() {
-  try {
-    const res = await fetch('books.json?' + Date.now());
-    const data = await res.json();
-    allBooks = data.books || [];
-  } catch(e) { allBooks = []; }
+  const scriptUrl = getAppsScriptUrl();
+  if (!scriptUrl) {
+    // Apps Script URL 없으면 books.json 폴백 + 배너 표시
+    showScriptBanner();
+    try {
+      const res = await fetch('books.json?' + Date.now());
+      const data = await res.json();
+      allBooks = data.books || [];
+    } catch(e) { allBooks = []; }
+  } else {
+    hideScriptBanner();
+    try {
+      allBooks = await loadBooksFromSheet(scriptUrl);
+    } catch(e) {
+      // 실패 시 books.json 폴백
+      console.warn('구글 시트 로드 실패, books.json 사용:', e);
+      try {
+        const res = await fetch('books.json?' + Date.now());
+        const data = await res.json();
+        allBooks = data.books || [];
+      } catch(e2) { allBooks = []; }
+    }
+  }
 
   // 분야 목록 (내림차순 정렬 by count)
   const cnt = {};
