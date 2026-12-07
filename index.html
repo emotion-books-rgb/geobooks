@@ -680,9 +680,10 @@ function saveScriptUrlFromBanner() {
 async function loadBooksFromSheet(scriptUrl) {
   const res = await fetch(scriptUrl + '?action=getBooks&t=' + Date.now());
   const data = await res.json();
-  if (!Array.isArray(data)) throw new Error('Invalid response');
-  // Apps Script가 반환하는 배열을 index.html 형식으로 변환
-  return data.map(b => ({
+  // {books: [...]} 형태 또는 배열 모두 처리
+  const list = Array.isArray(data) ? data : (data.books || data.data || []);
+  if (!list.length && !Array.isArray(data) && !data.books) throw new Error('Invalid response');
+  return list.map(b => ({
     num:      b.num      || b['번호']     || '',
     category: b.category || b['분야']     || '',
     title:    b.title    || b['도서명']   || '',
