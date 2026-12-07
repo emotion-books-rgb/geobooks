@@ -92,6 +92,28 @@
     font-size: 12px; font-family: monospace; resize: vertical; outline: none;
   }
   .empty { text-align: center; padding: 60px; color: #aaa; }
+
+  /* 알라딘 표지 */
+  .aladin-panel {
+    background: #fff; border-radius: 12px; padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px;
+    border-left: 4px solid #e06020;
+  }
+  .aladin-panel h3 { margin: 0 0 12px; font-size: 15px; color: #e06020; }
+  .aladin-panel .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .aladin-panel input[type=text] {
+    flex: 1; min-width: 260px; padding: 9px 14px; border: 1.5px solid #ddd;
+    border-radius: 8px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .aladin-panel input[type=text]:focus { border-color: #e06020; }
+  .btn-orange { background: #e06020; color: #fff; }
+  .btn-orange:hover { background: #c04010; }
+  .progress-bar {
+    margin-top: 12px; background: #f0f0f0; border-radius: 8px; height: 10px; overflow: hidden; display: none;
+  }
+  .progress-fill { height: 100%; background: #3a7d44; transition: width 0.3s; border-radius: 8px; }
+  .progress-label { font-size: 12px; color: #666; margin-top: 6px; }
+  .cover-img { width: 36px; height: 50px; object-fit: cover; border-radius: 4px; display: block; }
 </style>
 </head>
 <body>
@@ -102,6 +124,18 @@
 </header>
 
 <div class="container">
+
+  <!-- 알라딘 표지 패널 -->
+  <div class="aladin-panel">
+    <h3>🖼️ 카카오 책 검색 — 표지 자동 가져오기</h3>
+    <div class="row">
+      <input type="text" id="ttbKeyInput" placeholder="카카오 REST API 키 입력 (developers.kakao.com에서 발급)">
+      <button class="btn btn-orange" onclick="fetchAllCovers()">전체 표지 가져오기</button>
+      <button class="btn btn-gray" onclick="saveTTBKey()">키 저장</button>
+    </div>
+    <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
 
   <div class="notice">
     <strong>사용 방법:</strong> 아래에서 도서를 추가·수정·삭제한 후, <strong>「JSON 저장 (다운로드)」</strong> 버튼을 눌러 books.json 파일을 받으세요.
@@ -215,6 +249,73 @@
 <script>
 let books = [];
 
+// ── 카카오 REST API 키 ──
+function saveTTBKey() {
+  const key = document.getElementById('ttbKeyInput').value.trim();
+  if (!key) { alert('REST API 키를 입력해주세요.'); return; }
+  localStorage.setItem('kakaoApiKey', key);
+  alert('카카오 API 키가 저장되었습니다.');
+}
+
+function getTTBKey() {
+  return document.getElementById('ttbKeyInput').value.trim() || localStorage.getItem('kakaoApiKey') || '';
+}
+
+// ISBN으로 카카오 책 검색 API → 표지 URL 반환
+async function fetchCoverByISBN(isbn, apiKey) {
+  if (!isbn || !apiKey) return null;
+  try {
+    const res = await fetch(
+      `https://dapi.kakao.com/v2/search/book?query=${isbn}&target=isbn`,
+      { headers: { Authorization: `KakaoAK ${apiKey}` } }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const doc = data.documents && data.documents[0];
+    return doc ? doc.thumbnail : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+// 전체 표지 일괄 가져오기
+async function fetchAllCovers() {
+  const apiKey = getTTBKey();
+  if (!apiKey) { alert('카카오 REST API 키를 먼저 입력해주세요.'); return; }
+
+  const bar = document.getElementById('progressBar');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  bar.style.display = 'block';
+
+  // ISBN 있는 도서만
+  const targets = books.map((b, i) => ({ b, i })).filter(({ b }) => b.isbn && b.isbn.length >= 10);
+  let done = 0, success = 0;
+
+  for (const { b, i } of targets) {
+    label.textContent = `처리 중: ${done + 1} / ${targets.length} — "${b.title}"`;
+    const url = await fetchCoverByISBN(b.isbn, apiKey);
+    if (url) {
+      books[i].coverUrl = url;
+      success++;
+    }
+    done++;
+    fill.style.width = Math.round(done / targets.length * 100) + '%';
+    // 카카오 API 호출 간격 (100ms)
+    await new Promise(r => setTimeout(r, 100));
+  }
+
+  label.textContent = `완료! ${success}권 표지 업데이트됨 (${targets.length - success}권 미검색)`;
+  renderTable();
+  alert(`표지 가져오기 완료!\n성공: ${success}권\n미검색: ${targets.length - success}권\n\n「JSON 저장」을 눌러 books.json을 다운로드하세요.`);
+}
+
+// 저장된 카카오 API 키 복원
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('kakaoApiKey');
+  if (saved) document.getElementById('ttbKeyInput').value = saved;
+});
+
 // 초기 로드 — books.json fetch
 async function loadBooks() {
   try {
@@ -237,9 +338,10 @@ function renderTable() {
   tbody.innerHTML = books.map((b, i) => `
     <tr>
       <td>
-        <div class="cover-preview" style="background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'});">
-          ${(b.coverLabel||b.title).substring(0,6)}
-        </div>
+        ${b.coverUrl
+          ? `<img src="${b.coverUrl}" class="cover-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" alt="표지"><div class="cover-preview" style="display:none;background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'})">${(b.coverLabel||b.title).substring(0,6)}</div>`
+          : `<div class="cover-preview" style="background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverSubColor||'#111'})">${(b.coverLabel||b.title).substring(0,6)}</div>`
+        }
       </td>
       <td><strong>${b.title}</strong></td>
       <td>${b.author||'-'}</td>
