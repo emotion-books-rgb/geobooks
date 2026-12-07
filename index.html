@@ -350,8 +350,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
     <div class="books-toolbar">
       <input type="text" class="search-box" id="searchInput" placeholder="책 제목, 저자 검색..." oninput="onSearch()">
       <select class="filter-select" id="sortSelect" onchange="onSort()">
-        <option value="default">기본 순</option>
-        <option value="year-new">최신 출판순</option>
+        <option value="default">최신 출판순</option>
         <option value="year-old">오래된 순</option>
         <option value="title">제목순</option>
         <option value="new-first">신간 먼저</option>
@@ -545,7 +544,9 @@ function setNewCat(cat) {
 }
 
 function renderNewGrid(cat) {
-  const newBooks = allBooks.filter(b => b.status === '신간' && (cat === '전체' || b.category === cat));
+  const newBooks = allBooks
+    .filter(b => b.status === '신간' && (cat === '전체' || b.category === cat))
+    .sort((a,b) => dateNum(b) - dateNum(a));
   const show = newBooks.slice(0, 10);
   document.getElementById('newGrid').innerHTML = show.map(bookCardHTML).join('');
   const moreBtn = document.getElementById('newMore');
@@ -589,6 +590,15 @@ function setAllTab(cat) {
 function onSearch() { currentSearch = document.getElementById('searchInput').value.trim(); currentPage = 1; applyAll(); }
 function onSort() { currentSort = document.getElementById('sortSelect').value; currentPage = 1; applyAll(); }
 
+function dateNum(b) {
+  const s = String(b.date||'');
+  const m = s.match(/(\d{4})[년\-](\d{1,2})[월\-](\d{1,2})/);
+  if (m) return parseInt(m[1])*10000 + parseInt(m[2])*100 + parseInt(m[3]);
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+  return 0;
+}
+
 function applyAll() {
   let list = allBooks.filter(b => {
     const catOk = currentAllCat === '전체' || b.category === currentAllCat;
@@ -596,22 +606,10 @@ function applyAll() {
     const srchOk = !q || (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q);
     return catOk && srchOk;
   });
-  // 날짜 문자열에서 숫자만 추출해 비교 (예: "2024.03" → 202403)
-  function dateNum(b) {
-    const s = String(b.date||'');
-    // "2024년 09월 15일" 형식
-    const m = s.match(/(\d{4})[년\-](\d{1,2})[월\-](\d{1,2})/);
-    if (m) return parseInt(m[1])*10000 + parseInt(m[2])*100 + parseInt(m[3]);
-    // Date 객체 toString 형식 (Fri May 31 2024...)
-    const d = new Date(s);
-    if (!isNaN(d.getTime())) return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
-    return 0;
-  }
-  if (currentSort === 'year-new') list = [...list].sort((a,b) => dateNum(b)-dateNum(a));
-  else if (currentSort === 'year-old') list = [...list].sort((a,b) => dateNum(a)-dateNum(b));
+  if (currentSort === 'year-old') list = [...list].sort((a,b) => dateNum(a)-dateNum(b));
   else if (currentSort === 'title') list = [...list].sort((a,b) => (a.title||'').localeCompare(b.title||'','ko'));
   else if (currentSort === 'new-first') list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
-  else /* default */ list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
+  else /* default: 최신 출판순 */ list = [...list].sort((a,b) => dateNum(b)-dateNum(a));
 
   document.getElementById('resultCount').textContent = `${list.length}권`;
   const start = (currentPage-1)*PAGE;
