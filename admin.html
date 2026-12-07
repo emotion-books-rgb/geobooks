@@ -313,7 +313,7 @@ function getTTBKey() {
 async function fetchCoverByISBN(isbn, apiKey) {
   if (!isbn || !apiKey) return null;
   try {
-     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzeBlc5CjqscNMFx8MutzPutCa59YgcOS3ywfZHhgKULkyWX2JnOymjl904KAGYohasTA/exec';
+     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2djEIpEyo9AzExfD2TWmEck0PPodYdUZiqIK4xSSKf5Vihazdk8d964_gdJvtdlDXAA/exec';
     const proxyUrl = `${APPS_SCRIPT_URL}?action=kakaoBook&query=${encodeURIComponent(isbn)}&key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(proxyUrl);
     if (!res.ok) return null;
