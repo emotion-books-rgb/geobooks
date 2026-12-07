@@ -462,11 +462,15 @@ function renderTable() {
   });
 
   // 출판날짜 최신순 정렬
-  list = list.sort((a, b) => {
-    const da = String(a.date||'').replace(/[^0-9]/g,'');
-    const db = String(b.date||'').replace(/[^0-9]/g,'');
-    return db.localeCompare(da);
-  });
+  function parseDateNum(raw) {
+    const s = String(raw||'');
+    const m = s.match(/(\d{4})[년\-](\d{1,2})[월\-](\d{1,2})/);
+    if (m) return parseInt(m[1])*10000 + parseInt(m[2])*100 + parseInt(m[3]);
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+    return 0;
+  }
+  list = list.sort((a, b) => parseDateNum(b.date) - parseDateNum(a.date));
 
   document.getElementById('bookCount').textContent = list.length;
   const tbody = document.getElementById('booksTableBody');
