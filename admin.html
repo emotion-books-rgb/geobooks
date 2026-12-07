@@ -239,6 +239,12 @@
   <!-- 툴바 -->
   <div class="toolbar">
     <button class="btn btn-green" onclick="openAddModal()">+ 새 도서 추가</button>
+    <input type="text" id="adminSearch" placeholder="책 제목, 저자 검색..." oninput="renderTable()"
+      style="padding:8px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;width:220px;font-family:inherit;">
+    <select id="adminCategory" onchange="renderTable()"
+      style="padding:8px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit;">
+      <option value="">전체 분야</option>
+    </select>
     <span class="book-count">총 <strong id="bookCount">0</strong>권</span>
   </div>
 
@@ -437,13 +443,38 @@ async function loadBooksFromSheet() {
 //  테이블 렌더링
 // ══════════════════════════════════
 function renderTable() {
-  document.getElementById('bookCount').textContent = books.length;
+  // 분야 필터 옵션 업데이트
+  const catSel = document.getElementById('adminCategory');
+  if (catSel) {
+    const cats = [...new Set(books.map(b => b.category).filter(Boolean))].sort();
+    const cur = catSel.value;
+    catSel.innerHTML = '<option value="">전체 분야</option>' + cats.map(c => `<option value="${c}" ${c===cur?'selected':''}>${c}</option>`).join('');
+  }
+
+  // 검색어 + 분야 필터
+  const q = (document.getElementById('adminSearch')?.value || '').trim().toLowerCase();
+  const cat = document.getElementById('adminCategory')?.value || '';
+
+  let list = books.filter(b => {
+    const matchQ = !q || (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q);
+    const matchCat = !cat || b.category === cat;
+    return matchQ && matchCat;
+  });
+
+  // 출판날짜 최신순 정렬
+  list = list.sort((a, b) => {
+    const da = String(a.date||'').replace(/[^0-9]/g,'');
+    const db = String(b.date||'').replace(/[^0-9]/g,'');
+    return db.localeCompare(da);
+  });
+
+  document.getElementById('bookCount').textContent = list.length;
   const tbody = document.getElementById('booksTableBody');
-  if (!books.length) {
-    tbody.innerHTML = '<tr><td colspan="10" class="empty">등록된 도서가 없습니다.</td></tr>';
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty">검색 결과가 없습니다.</td></tr>';
     return;
   }
-  tbody.innerHTML = books.map(b => {
+  tbody.innerHTML = list.map(b => {
     const titleSafe = (b.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     function toDriveThumb(url) {
       if (!url) return '';
