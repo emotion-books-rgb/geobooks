@@ -314,8 +314,8 @@ async function fetchCoverByISBN(isbn, apiKey) {
   if (!isbn || !apiKey) return null;
   try {
    const targetUrl = `https://dapi.kakao.com/v2/search/book?query=${encodeURIComponent(isbn)}&target=isbn`;
-    const proxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`;
-     const res = await fetch(proxyUrl,
+   const proxyUrl = `https://thingproxy.freeboard.io/fetch/${targetUrl}`;
+   const res = await fetch(proxyUrl,
       { headers: { Authorization: `KakaoAK ${apiKey}` } }
     );
     if (!res.ok) return null;
