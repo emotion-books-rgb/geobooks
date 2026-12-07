@@ -862,7 +862,23 @@ function openBookDetail(idx) {
   document.getElementById('detailTitle').textContent = b.title || '';
   document.getElementById('detailAuthor').textContent = b.author || '';
   document.getElementById('detailPrice').textContent = b.price || '';
-  document.getElementById('detailDate').textContent = b.date || '-';
+  // 날짜 포맷 (Tue Oct 01 2024... 형식 처리)
+  function formatDetailDate(raw) {
+    if (!raw) return '-';
+    const s = String(raw);
+    if (s.includes('년')) return s;
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[1]}년 ${m[2]}월 ${m[3]}일`;
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      const y = d.getFullYear();
+      const mo = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${y}년 ${mo}월 ${day}일`;
+    }
+    return s;
+  }
+  document.getElementById('detailDate').textContent = formatDetailDate(b.date);
   document.getElementById('detailIsbn').textContent = b.isbn || '-';
 
   const badge = document.getElementById('detailBadge');
