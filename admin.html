@@ -458,7 +458,7 @@ function renderTable() {
         <td>${b.author || '-'}</td>
         <td>${b.category || '-'}</td>
         <td>${b.price || '-'}</td>
-        <td style="font-size:12px;color:#999;">${b.date || '-'}</td>
+        <td style="font-size:12px;color:#999;">${formatDate(b.date)}</td>
         <td class="isbn-cell">${b.isbn || '-'}</td>
         <td>${badgeHtml}</td>
         <td>
@@ -698,6 +698,14 @@ function showStatus(msg, type) {
 }
 
 const delay = ms => new Promise(r => setTimeout(r, ms));
+
+function formatDate(raw) {
+  if (!raw) return '-';
+  // ISO 형식(2024-09-14T...) → 2024년 09월 14일
+  const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}년 ${m[2]}월 ${m[3]}일`;
+  return raw;
+}
 
 // 모달 외부 클릭 닫기
 document.getElementById('bookModal').addEventListener('click', function(e) {
