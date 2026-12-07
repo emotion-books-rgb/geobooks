@@ -243,10 +243,84 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .publish-cards { grid-template-columns: 1fr; }
   footer { padding: 36px 16px 24px; }
   .search-box { width: 100%; }
+  .book-detail-modal .modal-inner { flex-direction: column; }
+  .book-detail-modal .modal-cover { width: 100%; max-width: 180px; margin: 0 auto; }
 }
+
+/* ── 도서 상세 모달 ── */
+.book-detail-modal {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.5); align-items: center; justify-content: center;
+}
+.book-detail-modal.open { display: flex; }
+.book-detail-modal .modal-inner {
+  background: #fff; border-radius: 16px; width: 90%; max-width: 640px;
+  max-height: 90vh; overflow-y: auto;
+  display: flex; gap: 0; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.book-detail-modal .modal-cover {
+  width: 200px; flex-shrink: 0; border-radius: 16px 0 0 16px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.book-detail-modal .modal-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-detail-modal .modal-body { flex: 1; padding: 32px 28px; }
+.book-detail-modal .modal-close {
+  position: absolute; top: 16px; right: 20px;
+  font-size: 24px; cursor: pointer; color: #888; line-height: 1;
+  background: none; border: none;
+}
+.book-detail-modal .detail-category {
+  font-size: 11px; font-weight: 600; color: #3a7d44; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.book-detail-modal .detail-title {
+  font-size: 20px; font-weight: 700; color: #1a1a1a; line-height: 1.4; margin-bottom: 6px;
+}
+.book-detail-modal .detail-author { font-size: 14px; color: #666; margin-bottom: 20px; }
+.book-detail-modal .detail-row {
+  display: flex; gap: 8px; align-items: center;
+  font-size: 13px; color: #444; margin-bottom: 8px;
+}
+.book-detail-modal .detail-label { color: #999; width: 60px; flex-shrink: 0; }
+.book-detail-modal .detail-price { font-size: 18px; font-weight: 700; color: #1a1a1a; margin: 16px 0 8px; }
+.book-detail-modal .detail-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; margin-bottom: 20px;
+}
+.book-detail-modal .detail-badge.new { background: #fff3cd; color: #856404; }
+.book-detail-modal .detail-badge.sale { background: #e8f5e9; color: #2e7d32; }
+.book-detail-modal .modal-edit-btn {
+  display: inline-block; margin-top: 20px; padding: 10px 24px;
+  background: #3a7d44; color: #fff; border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+  text-decoration: none;
+}
+.book-detail-modal .modal-edit-btn:hover { background: #2e6636; }
 </style>
 </head>
 <body>
+
+<!-- ── 도서 상세 모달 ── -->
+<div class="book-detail-modal" id="bookDetailModal" onclick="if(event.target===this)closeBookDetail()">
+  <div class="modal-inner" style="position:relative;">
+    <button class="modal-close" onclick="closeBookDetail()">×</button>
+    <div class="modal-cover" id="detailCover"></div>
+    <div class="modal-body">
+      <div class="detail-category" id="detailCategory"></div>
+      <div class="detail-title" id="detailTitle"></div>
+      <div class="detail-author" id="detailAuthor"></div>
+      <div class="detail-price" id="detailPrice"></div>
+      <span class="detail-badge" id="detailBadge"></span>
+      <div class="detail-row"><span class="detail-label">출판일</span><span id="detailDate"></span></div>
+      <div class="detail-row"><span class="detail-label">ISBN</span><span id="detailIsbn"></span></div>
+      <div id="detailAdminBtn" style="display:none;">
+        <a class="modal-edit-btn" id="detailEditLink" href="admin.html">관리자 페이지에서 수정</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ── Apps Script URL 설정 배너 ── -->
 <div id="scriptBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#1a3a5a;color:#fff;padding:12px 20px;text-align:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
@@ -500,8 +574,9 @@ function bookCardHTML(b) {
           <div class="book-cover-title">${coverTitle}</div>
         </div>
        </div>`;
+  const idx = allBooks.indexOf(b);
   return `
-    <div class="book-card">
+    <div class="book-card" onclick="openBookDetail(${idx})" style="cursor:pointer;">
       ${coverHTML}
       <div class="book-info">
         <div class="book-cat">${b.category||''}</div>
@@ -759,6 +834,55 @@ async function init() {
 }
 
 init();
+
+// ── 도서 상세 모달 ──
+function openBookDetail(idx) {
+  const b = allBooks[idx];
+  if (!b) return;
+
+  // 표지
+  const cover = document.getElementById('detailCover');
+  function toDriveThumb(url) {
+    if (!url) return '';
+    var m = url.match(/[?&]id=([^&]+)/);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400';
+    return url;
+  }
+  if (b.coverUrl) {
+    const imgUrl = toDriveThumb(b.coverUrl);
+    cover.style.background = '#f0ede8';
+    cover.innerHTML = `<img src="${imgUrl}" alt="${b.title||''}" style="width:100%;height:100%;object-fit:cover;border-radius:12px 0 0 12px;" onerror="this.style.display='none'">`;
+  } else {
+    const [c1,c2] = coverColors(b.category);
+    cover.style.background = `linear-gradient(140deg,${c1},${c2})`;
+    cover.innerHTML = `<div style="text-align:center;padding:20px;color:#fff;font-weight:700;font-size:15px;line-height:1.5;">${b.title||''}</div>`;
+  }
+
+  document.getElementById('detailCategory').textContent = b.category || '';
+  document.getElementById('detailTitle').textContent = b.title || '';
+  document.getElementById('detailAuthor').textContent = b.author || '';
+  document.getElementById('detailPrice').textContent = b.price || '';
+  document.getElementById('detailDate').textContent = b.date || '-';
+  document.getElementById('detailIsbn').textContent = b.isbn || '-';
+
+  const badge = document.getElementById('detailBadge');
+  badge.textContent = b.status || '';
+  const badgeMap = { '신간':'badge new', '판매중':'badge sale', '출시예정':'badge soon', '재고문의':'badge oop', '수상작':'badge award' };
+  badge.className = 'detail-badge ' + (badgeMap[b.status] || 'badge');
+  badge.style.display = b.status ? 'inline-block' : 'none';
+
+  // 관리자 버튼
+  const isAdmin = sessionStorage.getItem('geobooks_admin') === '1';
+  document.getElementById('detailAdminBtn').style.display = isAdmin ? 'block' : 'none';
+
+  document.getElementById('bookDetailModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBookDetail() {
+  document.getElementById('bookDetailModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
 </script>
 </body>
 </html>
