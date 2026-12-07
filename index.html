@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>지오북스 — 지식을 책으로 엮고, 삶으로 연결한다</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -247,6 +248,17 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </head>
 <body>
 
+<!-- ── Apps Script URL 설정 배너 ── -->
+<div id="scriptBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#1a3a5a;color:#fff;padding:12px 20px;text-align:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+  📋 구글 시트 연동을 위해 Apps Script URL을 입력해주세요.
+  <input id="bannerScriptInput" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+    style="margin:0 8px;padding:6px 12px;width:380px;max-width:50vw;border:none;border-radius:4px;font-size:13px;background:#fff;color:#333;">
+  <button onclick="saveScriptUrlFromBanner()"
+    style="padding:6px 16px;background:#4a9fd4;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:bold;">저장</button>
+  <button onclick="hideScriptBanner()"
+    style="margin-left:6px;padding:6px 12px;background:transparent;color:#aad;border:1px solid #aad;border-radius:4px;cursor:pointer;font-size:13px;">닫기</button>
+</div>
+
 <!-- ── 네비게이션 ── -->
 <nav>
   <a href="#" class="nav-logo">
@@ -470,10 +482,18 @@ function statusBadge(b) {
 function bookCardHTML(b) {
   const [c1,c2] = coverColors(b.category);
   const coverTitle = (b.title||'').length > 14 ? b.title.substring(0,14)+'…' : (b.title||'');
+  // 드라이브 URL을 thumbnail 형식으로 변환
+  function toDriveThumb(url) {
+    if (!url) return '';
+    var m = url.match(/[?&]id=([^&]+)/);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w200';
+    return url;
+  }
+  const imgUrl = toDriveThumb(b.coverUrl);
   const coverHTML = b.coverUrl
     ? `<div class="book-cover" style="background:#f0ede8;padding:8px;">
-        <img src="${b.coverUrl}" alt="${b.title}" style="height:134px;max-width:100%;object-fit:contain;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
-          onerror="this.parentElement.innerHTML='<div style=\\'text-align:center\\'><div class=\\'book-cover-label\\'>${b.coverLabel||b.category||''}\\'></div><div class=\\'book-cover-title\\'>${coverTitle}</div></div>';this.parentElement.style.background='linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2})'">
+        <img src="${imgUrl}" alt="${b.title}" style="width:100%;height:134px;object-fit:cover;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
+          onerror="this.style.display='none'">
        </div>`
     : `<div class="book-cover" style="background:linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2});">
         <div style="text-align:center;">
@@ -576,10 +596,13 @@ function applyAll() {
     const srchOk = !q || (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q);
     return catOk && srchOk;
   });
-  if (currentSort === 'year-new') list = [...list].sort((a,b) => (b.year||0)-(a.year||0));
-  else if (currentSort === 'year-old') list = [...list].sort((a,b) => (a.year||9999)-(b.year||9999));
+  // 날짜 문자열에서 숫자만 추출해 비교 (예: "2024.03" → 202403)
+  function dateNum(b) { return parseInt(String(b.date||'').replace(/[^0-9]/g,'')) || 0; }
+  if (currentSort === 'year-new') list = [...list].sort((a,b) => dateNum(b)-dateNum(a));
+  else if (currentSort === 'year-old') list = [...list].sort((a,b) => dateNum(a)-dateNum(b));
   else if (currentSort === 'title') list = [...list].sort((a,b) => (a.title||'').localeCompare(b.title||'','ko'));
-  else if (currentSort === 'new-first') list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0));
+  else if (currentSort === 'new-first') list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
+  else /* default */ list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
 
   document.getElementById('resultCount').textContent = `${list.length}권`;
   const start = (currentPage-1)*PAGE;
@@ -641,13 +664,75 @@ function updateStats() {
   document.getElementById('aboutNew').textContent = newCnt;
 }
 
+// ── Apps Script URL (localStorage) ──
+function getAppsScriptUrl() {
+  return localStorage.getItem('appsScriptUrl') || '';
+}
+
+// ── Apps Script 설정 배너 ──
+function showScriptBanner() {
+  const banner = document.getElementById('scriptBanner');
+  if (banner) banner.style.display = 'block';
+}
+function hideScriptBanner() {
+  const banner = document.getElementById('scriptBanner');
+  if (banner) banner.style.display = 'none';
+}
+function saveScriptUrlFromBanner() {
+  const input = document.getElementById('bannerScriptInput');
+  if (!input) return;
+  const url = input.value.trim();
+  if (!url) { alert('Apps Script URL을 입력해주세요.'); return; }
+  localStorage.setItem('appsScriptUrl', url);
+  hideScriptBanner();
+  init();
+}
+
+// ── 구글 시트 도서 데이터 로드 ──
+async function loadBooksFromSheet(scriptUrl) {
+  const res = await fetch(scriptUrl + '?action=getBooks&t=' + Date.now());
+  const data = await res.json();
+  // {books: [...]} 형태 또는 배열 모두 처리
+  const list = Array.isArray(data) ? data : (data.books || data.data || []);
+  if (!list.length && !Array.isArray(data) && !data.books) throw new Error('Invalid response');
+  return list.map(b => ({
+    num:      b.num      || b['번호']     || '',
+    category: b.category || b['분야']     || '',
+    title:    b.title    || b['도서명']   || '',
+    author:   b.author   || b['저자명']   || '',
+    price:    b.price    || b['정가']     || '',
+    year:     b.year     || (b.date ? parseInt(String(b.date).substring(0,4)) : '') || (b['출판날짜'] ? parseInt(String(b['출판날짜']).substring(0,4)) : ''),
+    isbn:     b.isbn     || b['isbn']     || '',
+    status:   b.status   || b.isNew      || b['신간']     || '판매중',
+    coverUrl: b.coverUrl || b['coverUrl'] || '',
+  }));
+}
+
 // ── 초기화 ──
 async function init() {
-  try {
-    const res = await fetch('books.json?' + Date.now());
-    const data = await res.json();
-    allBooks = data.books || [];
-  } catch(e) { allBooks = []; }
+  const scriptUrl = getAppsScriptUrl();
+  if (!scriptUrl) {
+    // Apps Script URL 없으면 books.json 폴백 + 배너 표시
+    showScriptBanner();
+    try {
+      const res = await fetch('books.json?' + Date.now());
+      const data = await res.json();
+      allBooks = data.books || [];
+    } catch(e) { allBooks = []; }
+  } else {
+    hideScriptBanner();
+    try {
+      allBooks = await loadBooksFromSheet(scriptUrl);
+    } catch(e) {
+      // 실패 시 books.json 폴백
+      console.warn('구글 시트 로드 실패, books.json 사용:', e);
+      try {
+        const res = await fetch('books.json?' + Date.now());
+        const data = await res.json();
+        allBooks = data.books || [];
+      } catch(e2) { allBooks = []; }
+    }
+  }
 
   // 분야 목록 (내림차순 정렬 by count)
   const cnt = {};
