@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>지오북스 — 지식을 책으로 엮고, 삶으로 연결한다</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -689,9 +690,9 @@ async function loadBooksFromSheet(scriptUrl) {
     title:    b.title    || b['도서명']   || '',
     author:   b.author   || b['저자명']   || '',
     price:    b.price    || b['정가']     || '',
-    year:     b.year     || (b['출판날짜'] ? parseInt(String(b['출판날짜']).substring(0,4)) : ''),
+    year:     b.year     || (b.date ? parseInt(String(b.date).substring(0,4)) : '') || (b['출판날짜'] ? parseInt(String(b['출판날짜']).substring(0,4)) : ''),
     isbn:     b.isbn     || b['isbn']     || '',
-    status:   b.status   || b['신간']     || '판매중',
+    status:   b.status   || b.isNew      || b['신간']     || '판매중',
     coverUrl: b.coverUrl || b['coverUrl'] || '',
   }));
 }
