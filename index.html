@@ -482,10 +482,17 @@ function statusBadge(b) {
 function bookCardHTML(b) {
   const [c1,c2] = coverColors(b.category);
   const coverTitle = (b.title||'').length > 14 ? b.title.substring(0,14)+'…' : (b.title||'');
-  const proxyUrl = b.coverUrl ? (getAppsScriptUrl() + '?action=proxyImage&url=' + encodeURIComponent(b.coverUrl)) : '';
+  // 드라이브 URL을 thumbnail 형식으로 변환
+  function toDriveThumb(url) {
+    if (!url) return '';
+    var m = url.match(/[?&]id=([^&]+)/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w200';
+    return url;
+  }
+  const imgUrl = toDriveThumb(b.coverUrl);
   const coverHTML = b.coverUrl
     ? `<div class="book-cover" style="background:#f0ede8;padding:8px;">
-        <img src="${proxyUrl}" alt="${b.title}" style="height:134px;max-width:100%;object-fit:contain;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
+        <img src="${imgUrl}" alt="${b.title}" style="height:134px;max-width:100%;object-fit:contain;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
           onerror="this.parentElement.innerHTML='<div style=\\'text-align:center\\'><div class=\\'book-cover-label\\'>${b.coverLabel||b.category||''}\\'></div><div class=\\'book-cover-title\\'>${coverTitle}</div></div>';this.parentElement.style.background='linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2})'">
        </div>`
     : `<div class="book-cover" style="background:linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2});">
