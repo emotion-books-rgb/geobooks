@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>지오북스 — 지식을 책으로 엮고, 삶으로 연결한다</title>
+<script src="./support.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body { margin: 0; font-family: 'Noto Sans KR', sans-serif; background: #fff; color: #1a1a1a; }
+a { color: #3a7d44; text-decoration: none; }
+a:hover { color: #2d6235; }
+* { box-sizing: border-box; }
+</style>
+</helmet>
+
+<!-- NAV -->
+<nav style="position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #e8e8e8; padding: 0 80px; display: flex; align-items: center; justify-content: space-between; height: 64px;">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <div style="width: 36px; height: 36px; background: #3a7d44; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+      <span style="color: #fff; font-size: 13px; font-weight: 700; letter-spacing: -0.5px;">gb</span>
+    </div>
+    <span style="font-size: 20px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px;">지오북스</span>
+  </div>
+  <div style="display: flex; gap: 40px; align-items: center;">
+    <a href="#about" style="font-size: 14px; font-weight: 500; color: #444;">지오북스</a>
+    <a href="#company" style="font-size: 14px; font-weight: 500; color: #444;">회사안내</a>
+    <a href="#publish" style="font-size: 14px; font-weight: 500; color: #444;">출판신청</a>
+    <a href="#books" style="font-size: 14px; font-weight: 500; color: #444;">도서알림</a>
+    <a href="#event" style="font-size: 14px; font-weight: 500; color: #444;">이벤트</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="background: linear-gradient(135deg, #f4f8f4 0%, #eaf2ea 60%, #ddeedd 100%); padding: 100px 80px 80px; min-height: 480px; display: flex; align-items: center;">
+  <div style="max-width: 1280px; margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 60px; flex-wrap: wrap;">
+    <div style="flex: 1 1 400px;">
+      <div style="display: inline-block; background: #3a7d44; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; padding: 6px 14px; border-radius: 20px; margin-bottom: 24px;">GEO BOOKS</div>
+      <h1 style="margin: 0 0 20px; font-size: 44px; font-weight: 700; line-height: 1.25; color: #1a1a1a; letter-spacing: -1px;">지식을 책으로 엮고,<br>삶으로 연결한다</h1>
+      <p style="margin: 0 0 36px; font-size: 17px; color: #555; line-height: 1.7;">아이부터 어른까지, 누구나 함께 읽고 이야기 나눌 수 있는 책을 만듭니다.<br>수학을 이야기로 읽고, 인공지능을 인간처럼 이해하고,<br>일상에서 지식을 발견하는 경험.</p>
+      <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+        <a href="#books" style="display: inline-block; background: #3a7d44; color: #fff; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 8px;">도서 살펴보기</a>
+        <a href="#publish" style="display: inline-block; background: transparent; color: #3a7d44; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 8px; border: 2px solid #3a7d44;">출판 문의하기</a>
+      </div>
+    </div>
+    <div style="flex: 0 0 auto; display: flex; gap: 16px; align-items: flex-end;">
+      <div style="width: 140px; background: #2d4f8e; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.12);">
+        <div style="padding: 16px 12px 12px; color: #fff;">
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 1px; opacity: 0.8; margin-bottom: 8px;">GEOGEBRA</div>
+          <div style="font-size: 15px; font-weight: 700; line-height: 1.3;">지오지브라<br>바이블</div>
+          <div style="font-size: 10px; opacity: 0.7; margin-top: 4px;">제4판</div>
+        </div>
+        <div style="background: #1e3a6e; padding: 8px 12px;">
+          <div style="font-size: 9px; color: rgba(255,255,255,0.7);">지오북스</div>
+        </div>
+      </div>
+      <div style="width: 130px; background: #1a1a2e; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.12); margin-bottom: 10px;">
+        <div style="padding: 16px 12px 12px; color: #fff;">
+          <div style="font-size: 10px; font-weight: 600; letter-spacing: 0.5px; opacity: 0.8; margin-bottom: 8px; color: #f0c040;">수학달력 2027</div>
+          <div style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #fff;">매일 만나는<br>생각의 즐거움</div>
+        </div>
+        <div style="background: #111122; padding: 8px 12px;">
+          <div style="font-size: 9px; color: rgba(255,255,255,0.6);">대한수학회</div>
+        </div>
+      </div>
+      <div style="width: 120px; background: #c8dfc8; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.12); margin-bottom: 20px;">
+        <div style="padding: 16px 12px 12px;">
+          <div style="font-size: 10px; font-weight: 600; color: #3a7d44; margin-bottom: 8px;">수학 × 건축</div>
+          <div style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #1a3a1a;">건축 속<br>수학이야기</div>
+        </div>
+        <div style="background: #b0ccb0; padding: 8px 12px;">
+          <div style="font-size: 9px; color: #3a5a3a;">지오북스</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 신간 배너 -->
+<section style="background: #3a7d44; padding: 18px 80px;">
+  <div style="max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 20px;">
+    <span style="background: #fff; color: #3a7d44; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; white-space: nowrap;">📚 금주의 신간</span>
+    <span style="color: #fff; font-size: 15px; font-weight: 500;">건축 속 수학이야기 — 건물과 공간 속에 숨어있는 수학의 아름다움을 탐구합니다</span>
+    <a href="#books" style="margin-left: auto; color: #d4f0d4; font-size: 13px; white-space: nowrap;">자세히 보기 →</a>
+  </div>
+</section>
+
+<!-- 회사 소개 -->
+<section id="company" style="padding: 100px 80px; background: #fff;">
+  <div style="max-width: 1280px; margin: 0 auto; display: flex; gap: 80px; align-items: center; flex-wrap: wrap;">
+    <div style="flex: 1 1 480px;">
+      <div style="font-size: 12px; font-weight: 600; color: #3a7d44; letter-spacing: 2px; margin-bottom: 16px;">ABOUT GEOBOOKS</div>
+      <h2 style="margin: 0 0 28px; font-size: 36px; font-weight: 700; color: #1a1a1a; line-height: 1.3; letter-spacing: -0.5px;">회사안내</h2>
+      <p style="margin: 0 0 18px; font-size: 16px; color: #444; line-height: 1.85;">지오북스는 <strong>"지식을 책으로 엮고, 삶으로 연결한다"</strong>는 마음으로 시작한 출판 브랜드입니다.</p>
+      <p style="margin: 0 0 18px; font-size: 15px; color: #555; line-height: 1.85;">수학분야의 출판을 하면서 느낀 것은 수학과 과학이 단지 공부의 대상이 아니라, 생각하고 느끼고 살아가는 데 큰 힘이 된다는 사실이었습니다.</p>
+      <p style="margin: 0 0 18px; font-size: 15px; color: #555; line-height: 1.85;">우리는 아이들만을 위한 책을 만들지 않습니다. 아이부터 어른까지, 누구나 함께 읽고 이야기 나눌 수 있는 책을 만듭니다.</p>
+      <p style="margin: 0 0 32px; font-size: 15px; color: #555; line-height: 1.85;">지오북스의 책은 완벽하지 않을 수 있습니다. 하지만 언제나 독자 곁에서, <strong>'생각하는 즐거움'</strong>을 잃지 않는 책을 만들겠습니다.</p>
+      <div style="padding: 20px 24px; background: #f4f8f4; border-left: 4px solid #3a7d44; border-radius: 0 8px 8px 0;">
+        <p style="margin: 0; font-size: 15px; color: #3a5a3a; line-height: 1.7; font-style: italic;">"지금 이 글을 읽고 계신 여러분도 지오북스라는 여정의 한 페이지가 되어주시길 바랍니다."</p>
+      </div>
+    </div>
+    <div style="flex: 1 1 320px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;">
+      <div style="padding: 28px 24px; background: #f4f8f4; border-radius: 12px; text-align: center;">
+        <div style="font-size: 32px; font-weight: 700; color: #3a7d44; margin-bottom: 8px;">수학</div>
+        <div style="font-size: 13px; color: #666;">전문 출판</div>
+      </div>
+      <div style="padding: 28px 24px; background: #f0f4ff; border-radius: 12px; text-align: center;">
+        <div style="font-size: 32px; font-weight: 700; color: #3a5a9e; margin-bottom: 8px;">과학</div>
+        <div style="font-size: 13px; color: #666;">교양 도서</div>
+      </div>
+      <div style="padding: 28px 24px; background: #fff8f0; border-radius: 12px; text-align: center;">
+        <div style="font-size: 32px; font-weight: 700; color: #c06020; margin-bottom: 8px;">AI</div>
+        <div style="font-size: 13px; color: #666;">인공지능</div>
+      </div>
+      <div style="padding: 28px 24px; background: #fdf4ff; border-radius: 12px; text-align: center;">
+        <div style="font-size: 32px; font-weight: 700; color: #8040a0; margin-bottom: 8px;">교육</div>
+        <div style="font-size: 13px; color: #666;">교수학습</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 도서 목록 -->
+<section id="books" style="padding: 100px 80px; background: #f8faf8;">
+  <div style="max-width: 1280px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 60px;">
+      <div style="font-size: 12px; font-weight: 600; color: #3a7d44; letter-spacing: 2px; margin-bottom: 16px;">OUR BOOKS</div>
+      <h2 style="margin: 0; font-size: 36px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px;">지오북스 도서알림</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;">
+
+      <div style="background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07);">
+        <div style="height: 200px; background: linear-gradient(135deg, #2d4f8e 0%, #1a3060 100%); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="text-align: center; color: #fff;">
+            <div style="font-size: 11px; letter-spacing: 2px; opacity: 0.8; margin-bottom: 10px;">GEOGEBRA</div>
+            <div style="font-size: 22px; font-weight: 700; line-height: 1.3;">지오지브라<br>바이블</div>
+            <div style="font-size: 11px; opacity: 0.7; margin-top: 8px;">제4판</div>
+          </div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px;">수학 · GeoGebra</div>
+          <h3 style="margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a;">지오지브라 바이블 제4판</h3>
+          <p style="margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7;">지오지브라 웹 버전을 활용하여 수학, 과학을 탐구하고 다양한 자료를 작성하는 것을 돕기 위해 쓰여진 제4판.</p>
+          <a href="https://product.kyobobook.co.kr/detail/S000001950584" style="display: inline-block; background: #3a7d44; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 6px;">교보문고에서 구매</a>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07);">
+        <div style="height: 200px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="text-align: center; color: #fff;">
+            <div style="font-size: 11px; letter-spacing: 1px; color: #f0c040; margin-bottom: 10px;">지오지브라 활용</div>
+            <div style="font-size: 20px; font-weight: 700; line-height: 1.3;">수학 교수학습<br>3차원 기하편</div>
+          </div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px;">수학 교육 · GeoGebra</div>
+          <h3 style="margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a;">지오지브라 활용 수학 교수학습: 3차원 기하편</h3>
+          <p style="margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7;">3차원 기하창과 도구, 수학 문서 작성 등에 대한 기초적이고 전반적인 내용이 수록된 책.</p>
+          <a href="https://product.kyobobook.co.kr/detail/S000214158151" style="display: inline-block; background: #3a7d44; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 6px;">교보문고에서 구매</a>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07);">
+        <div style="height: 200px; background: linear-gradient(135deg, #1e3a1e 0%, #2d5c2d 100%); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="text-align: center; color: #fff;">
+            <div style="font-size: 11px; letter-spacing: 1px; color: #90e090; margin-bottom: 10px;">지오지브라 활용</div>
+            <div style="font-size: 20px; font-weight: 700; line-height: 1.3;">수학 교수학습<br>코딩수학편</div>
+          </div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px;">코딩 수학 · GeoGebra</div>
+          <h3 style="margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a;">지오지브라 활용 수학 교수학습: 코딩수학편</h3>
+          <p style="margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7;">버튼, 체크상자, 입력상자, 좌표 알아맞히기 게임 애플릿 등에 대한 기초적이고 전반적인 내용 수록.</p>
+          <a href="https://product.kyobobook.co.kr/detail/S000214158149" style="display: inline-block; background: #3a7d44; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 6px;">교보문고에서 구매</a>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07);">
+        <div style="height: 200px; background: linear-gradient(135deg, #c8dfc8 0%, #a0c8a0 100%); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="text-align: center; color: #1a3a1a;">
+            <div style="font-size: 11px; letter-spacing: 1px; font-weight: 600; margin-bottom: 10px;">📚 금주의 신간</div>
+            <div style="font-size: 22px; font-weight: 700; line-height: 1.3;">건축 속<br>수학이야기</div>
+          </div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px;">수학 · 건축 교양</div>
+          <h3 style="margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a;">건축 속 수학이야기</h3>
+          <p style="margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7;">건물과 공간 속에 숨어있는 수학의 아름다움을 탐구합니다. 개인회 기여.</p>
+          <span style="display: inline-block; background: #e8f4e8; color: #3a7d44; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;">신간 출시</span>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07);">
+        <div style="height: 200px; background: linear-gradient(135deg, #2d2d50 0%, #1a1a35 100%); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="text-align: center; color: #fff;">
+            <div style="font-size: 11px; letter-spacing: 1px; opacity: 0.8; margin-bottom: 10px;">대한수학회 × 지오북스</div>
+            <div style="font-size: 20px; font-weight: 700; line-height: 1.3;">2027년도<br>수학달력</div>
+          </div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px;">수학 · 달력</div>
+          <h3 style="margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a;">대한수학회 2027년도 수학달력</h3>
+          <p style="margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7;">수학으로 여는 2027년, 매일 만나는 생각의 즐거움. 새로운 한 해, 수학과 함께하는 일상을 시작하세요.</p>
+          <span style="display: inline-block; background: #fff4e0; color: #c06020; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;">출시 예정</span>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.07);">
+        <div style="height: 200px; background: linear-gradient(135deg, #5a3a7a 0%, #3a2050 100%); display: flex; align-items: center; justify-content: center; padding: 24px;">
+          <div style="text-align: center; color: #fff;">
+            <div style="font-size: 11px; letter-spacing: 1px; opacity: 0.8; margin-bottom: 10px;">수학 철학</div>
+            <div style="font-size: 20px; font-weight: 700; line-height: 1.3;">현대수학철학의<br>나침반</div>
+          </div>
+        </div>
+        <div style="padding: 24px;">
+          <div style="font-size: 11px; color: #3a7d44; font-weight: 600; margin-bottom: 8px;">수학 철학 · 교양</div>
+          <h3 style="margin: 0 0 10px; font-size: 17px; font-weight: 700; color: #1a1a1a;">현대수학철학의 나침반</h3>
+          <p style="margin: 0 0 16px; font-size: 13px; color: #666; line-height: 1.7;">수학철학을 오랫동안 공부해 온 한 사람이 인공지능의 시대를 맞이하면서, 수학은 어떤 학문이며 앞으로 어떤 학문으로 남게 될 것인가를 묻고 사유한 기록이다.</p>
+          <span style="display: inline-block; background: #f4f0ff; color: #6040a0; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;">재고 문의</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 출판 과정 -->
+<section id="publish" style="padding: 100px 80px; background: #fff;">
+  <div style="max-width: 1280px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 60px;">
+      <div style="font-size: 12px; font-weight: 600; color: #3a7d44; letter-spacing: 2px; margin-bottom: 16px;">PUBLISHING</div>
+      <h2 style="margin: 0 0 16px; font-size: 36px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px;">지오북스 출판 과정 🌱</h2>
+      <p style="margin: 0; font-size: 16px; color: #666;">좋은 원고가 독자와 만나는 여정, 지오북스가 함께합니다.</p>
+    </div>
+
+    <div style="background: #f4f8f4; border-radius: 16px; padding: 40px; margin-bottom: 48px;">
+      <h3 style="margin: 0 0 24px; font-size: 20px; font-weight: 700; color: #1a1a1a;">출판 문의 안내</h3>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #3a7d44; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">1</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">견적 및 상담</strong><br><span style="font-size: 13px; color: #666;">홈페이지 출판문의, 메일(emotion-books@naver.com) 상담</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #3a7d44; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">2</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">원고 전송</strong><br><span style="font-size: 13px; color: #666;">메일이나 홈페이지 문의를 통해 첨부 (수기 원고는 우편/방문 전달)</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #3a7d44; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">3</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">출판 진행 시작</strong><br><span style="font-size: 13px; color: #666;">견적서 합의 및 계약서 작성</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #3a7d44; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">4</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">원고 교정</strong><br><span style="font-size: 13px; color: #666;">교정팀의 오탈자·맞춤법 수정 및 저자와의 소통</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #5a9a60; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">5</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">표지·내지 디자인</strong><br><span style="font-size: 13px; color: #666;">담당 디자이너의 작업 진행 (저자 피드백 총 3회)</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #5a9a60; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">6</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">인쇄 및 제본</strong><br><span style="font-size: 13px; color: #666;">저자 최종 승인 후 인쇄 진행 (약 7~10일 소요)</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #7ab87a; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">7</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">도서 납품</strong><br><span style="font-size: 13px; color: #666;">제본 완료 후 확인을 거쳐 저자에게 배송 (약 1~3일 소요)</span></div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <div style="width: 32px; height: 32px; background: #7ab87a; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700;">8</div>
+          <div><strong style="font-size: 14px; color: #1a1a1a;">서점 유통</strong><br><span style="font-size: 13px; color: #666;">유통 계약 체결 후 온·오프라인 서점 진열 (온라인 1~2일, 오프라인 2~3일)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center;">
+      <a href="mailto:emotion-books@naver.com" style="display: inline-block; background: #3a7d44; color: #fff; font-size: 16px; font-weight: 600; padding: 16px 48px; border-radius: 8px;">출판 문의 이메일 보내기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 연락처 / 푸터 -->
+<footer id="contact" style="background: #1a1a1a; color: #ccc; padding: 60px 80px 40px;">
+  <div style="max-width: 1280px; margin: 0 auto;">
+    <div style="display: flex; gap: 60px; flex-wrap: wrap; margin-bottom: 48px;">
+      <div style="flex: 1 1 300px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+          <div style="width: 36px; height: 36px; background: #3a7d44; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+            <span style="color: #fff; font-size: 13px; font-weight: 700;">gb</span>
+          </div>
+          <span style="font-size: 20px; font-weight: 700; color: #fff;">지오북스</span>
+        </div>
+        <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.8; color: #aaa;">지오북스는 좋은 책이 세상을 바꾼다고 믿습니다.<br>정성과 책임을 다해, 지식과 감동을 전하는 책을 만듭니다.</p>
+        <a href="mailto:emotion-books@naver.com" style="color: #3a7d44; font-size: 14px; font-weight: 500;">emotion-books@naver.com</a>
+      </div>
+      <div style="flex: 1 1 240px;">
+        <h4 style="margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #fff; letter-spacing: 0.5px;">회사 정보</h4>
+        <div style="font-size: 13px; color: #888; line-height: 2;">
+          <div>대표: 김남우</div>
+          <div>주소: 경기도 파주시 상골길 339</div>
+          <div style="padding-left: 36px;">(맥금동 557-24) 고려출판물류(內) 지오북스</div>
+          <div>전화: 02-381-0706</div>
+          <div>팩스: 02-371-0706</div>
+        </div>
+      </div>
+      <div style="flex: 1 1 200px;">
+        <h4 style="margin: 0 0 16px; font-size: 14px; font-weight: 600; color: #fff; letter-spacing: 0.5px;">바로가기</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a href="#company" style="font-size: 13px; color: #888;">회사안내</a>
+          <a href="#books" style="font-size: 13px; color: #888;">도서알림</a>
+          <a href="#publish" style="font-size: 13px; color: #888;">출판신청</a>
+          <a href="mailto:emotion-books@naver.com" style="font-size: 13px; color: #888;">이메일 문의</a>
+        </div>
+      </div>
+    </div>
+    <div style="border-top: 1px solid #333; padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <span style="font-size: 12px; color: #555;">© 2024 지오북스(GEO BOOKS). All rights reserved.</span>
+      <span style="font-size: 12px; color: #555;">경기도 파주시</span>
+    </div>
+  </div>
+</footer>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
