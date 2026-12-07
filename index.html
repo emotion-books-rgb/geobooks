@@ -597,7 +597,16 @@ function applyAll() {
     return catOk && srchOk;
   });
   // 날짜 문자열에서 숫자만 추출해 비교 (예: "2024.03" → 202403)
-  function dateNum(b) { return parseInt(String(b.date||'').replace(/[^0-9]/g,'')) || 0; }
+  function dateNum(b) {
+    const s = String(b.date||'');
+    // "2024년 09월 15일" 형식
+    const m = s.match(/(\d{4})[년\-](\d{1,2})[월\-](\d{1,2})/);
+    if (m) return parseInt(m[1])*10000 + parseInt(m[2])*100 + parseInt(m[3]);
+    // Date 객체 toString 형식 (Fri May 31 2024...)
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+    return 0;
+  }
   if (currentSort === 'year-new') list = [...list].sort((a,b) => dateNum(b)-dateNum(a));
   else if (currentSort === 'year-old') list = [...list].sort((a,b) => dateNum(a)-dateNum(b));
   else if (currentSort === 'title') list = [...list].sort((a,b) => (a.title||'').localeCompare(b.title||'','ko'));
