@@ -505,7 +505,7 @@ function bookCardHTML(b) {
   const kyoboUrl = b.kyoboUrl
     ? b.kyoboUrl
     : b.isbn
-      ? `https://product.kyobobook.co.kr/detail/S000${b.isbn}`
+      ? `https://search.kyobobook.co.kr/search?keyword=${b.isbn}`
       : `https://search.kyobobook.co.kr/search?keyword=${encodeURIComponent(b.title||'')}`;
   return `
     <a href="${kyoboUrl}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
