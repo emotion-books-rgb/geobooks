@@ -445,9 +445,16 @@ function renderTable() {
   }
   tbody.innerHTML = books.map(b => {
     const titleSafe = (b.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    function toDriveThumb(url) {
+      if (!url) return '';
+      var m = url.match(/[?&]id=([^&]+)/);
+      if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w120';
+      return url;
+    }
+    const imgUrl = toDriveThumb(b.coverUrl);
     const coverHtml = b.coverUrl
       ? `<div class="cover-wrap">
-           <img src="${b.coverUrl}" class="cover-img"
+           <img src="${imgUrl}" class="cover-img"
              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
              alt="표지">
            <div class="cover-preview" style="display:none;">${(b.title||'').substring(0,4)}</div>
@@ -591,10 +598,8 @@ async function saveBook() {
 
   try {
     // 1) 도서 저장
-    const res = await fetch(`${url}?action=saveBook`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bookData)
+    const res = await fetch(`${url}?action=saveBook&data=${encodeURIComponent(JSON.stringify(bookData))}`, {
+      method: 'GET'
     });
     const json = await res.json();
     if (json.error) throw new Error(json.error);
