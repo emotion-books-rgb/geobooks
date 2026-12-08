@@ -454,12 +454,25 @@ async function loadBooksFromSheet() {
 //  테이블 렌더링
 // ══════════════════════════════════
 function renderTable() {
-  // 분야 필터 옵션 업데이트
+  // 분야 목록 추출
+  const cats = [...new Set(books.map(b => b.category).filter(Boolean))].sort();
+
+  // 분야 필터 옵션 업데이트 (목록 상단)
   const catSel = document.getElementById('adminCategory');
   if (catSel) {
-    const cats = [...new Set(books.map(b => b.category).filter(Boolean))].sort();
     const cur = catSel.value;
     catSel.innerHTML = '<option value="">전체 분야</option>' + cats.map(c => `<option value="${c}" ${c===cur?'selected':''}>${c}</option>`).join('');
+  }
+
+  // 모달 분야 select 업데이트 (시트에 있는 분야 전체 반영)
+  const fCat = document.getElementById('f-category');
+  if (fCat) {
+    const curVal = fCat.value;
+    fCat.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('')
+      + '<option value="__new__">+ 새 분야 입력...</option>';
+    // 현재 선택값 유지
+    if (curVal && curVal !== '__new__' && cats.includes(curVal)) fCat.value = curVal;
+    else if (cats.length) fCat.value = cats[0];
   }
 
   // 검색어 + 분야 필터
