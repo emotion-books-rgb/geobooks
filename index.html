@@ -746,9 +746,10 @@ function updateStats() {
   document.getElementById('aboutNew').textContent = newCnt;
 }
 
-// ── Apps Script URL (localStorage) ──
+// ── Apps Script URL ──
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuWjqeLzYSgI_HvLgXSnVJfHRvjJ0Rry1FrQ4ii1PVU36WKi8W6Gli6s6WUKxLy5JR/exec';
 function getAppsScriptUrl() {
-  return localStorage.getItem('appsScriptUrl') || '';
+  return localStorage.getItem('appsScriptUrl') || DEFAULT_SCRIPT_URL;
 }
 
 // ── Apps Script 설정 배너 ──
