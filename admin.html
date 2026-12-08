@@ -376,14 +376,16 @@ function doLogout() {
 // ══════════════════════════════════
 //  초기화
 // ══════════════════════════════════
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuWjqeLzYSgI_HvLgXSnVJfHRvjJ0Rry1FrQ4ii1PVU36WKi8W6Gli6s6WUKxLy5JR/exec';
+
 function initAdmin() {
-  const savedUrl = localStorage.getItem('appsScriptUrl');
-  if (savedUrl) document.getElementById('appsScriptUrl').value = savedUrl;
+  const savedUrl = localStorage.getItem('appsScriptUrl') || DEFAULT_SCRIPT_URL;
+  document.getElementById('appsScriptUrl').value = savedUrl;
 
   const savedKey = localStorage.getItem('kakaoApiKey');
   if (savedKey) document.getElementById('kakaoKeyInput').value = savedKey;
 
-  if (savedUrl) loadBooksFromSheet();
+  loadBooksFromSheet();
 }
 
 // ══════════════════════════════════
@@ -398,7 +400,7 @@ function saveScriptUrl() {
 
 function getScriptUrl() {
   return document.getElementById('appsScriptUrl').value.trim()
-      || localStorage.getItem('appsScriptUrl') || '';
+      || localStorage.getItem('appsScriptUrl') || DEFAULT_SCRIPT_URL;
 }
 
 // ══════════════════════════════════
