@@ -788,10 +788,7 @@ function formatDate(raw) {
   return s;
 }
 
-// 모달 외부 클릭 닫기
-document.getElementById('bookModal').addEventListener('click', function(e) {
-  if (e.target === this) closeModal();
-});
+// 모달 외부 클릭으로 닫기 비활성화 (입력 중 실수로 닫힘 방지)
 
 // ESC 키 닫기
 document.addEventListener('keydown', e => {
