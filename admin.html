@@ -294,15 +294,19 @@
     <div class="form-grid">
       <div class="form-row">
         <label>분야</label>
-        <select id="f-category">
-          <option>GeoGebra</option>
-          <option>교양강좌</option>
-          <option>교양수학</option>
-          <option>수학철학</option>
-          <option>수학교육</option>
-          <option>달력</option>
-          <option>기타</option>
-        </select>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="f-category" style="flex:1;" onchange="onCategoryChange()">
+            <option>GeoGebra</option>
+            <option>교양강좌</option>
+            <option>교양수학</option>
+            <option>수학철학</option>
+            <option>수학교육</option>
+            <option>달력</option>
+            <option>기타</option>
+            <option value="__new__">+ 새 분야 입력...</option>
+          </select>
+          <input type="text" id="f-category-new" placeholder="새 분야명 입력" style="flex:1;display:none;">
+        </div>
       </div>
       <div class="form-row">
         <label>신간 여부</label>
@@ -536,6 +540,8 @@ function resetForm() {
     document.getElementById(id).value = '';
   });
   document.getElementById('f-category').value = 'GeoGebra';
+  document.getElementById('f-category-new').style.display = 'none';
+  document.getElementById('f-category-new').value = '';
   document.getElementById('f-isnew').value = '';
   document.getElementById('editNum').value = '';
   document.getElementById('coverAutoHint').style.display = 'none';
@@ -601,6 +607,26 @@ function openEditModal(num) {
   document.getElementById('bookModal').classList.add('open');
 }
 
+function onCategoryChange() {
+  const sel = document.getElementById('f-category');
+  const newInput = document.getElementById('f-category-new');
+  if (sel.value === '__new__') {
+    newInput.style.display = 'block';
+    newInput.focus();
+  } else {
+    newInput.style.display = 'none';
+    newInput.value = '';
+  }
+}
+
+function getCategoryValue() {
+  const sel = document.getElementById('f-category');
+  if (sel.value === '__new__') {
+    return document.getElementById('f-category-new').value.trim() || '';
+  }
+  return sel.value;
+}
+
 function closeModal() {
   document.getElementById('bookModal').classList.remove('open');
 }
@@ -624,7 +650,7 @@ async function saveBook() {
   const editNum = document.getElementById('editNum').value;
   const bookData = {
     num:      editNum ? parseInt(editNum) : 0,
-    category: document.getElementById('f-category').value,
+    category: getCategoryValue(),
     title,
     author:   document.getElementById('f-author').value.trim(),
     price:    document.getElementById('f-price').value.trim(),
