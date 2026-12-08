@@ -330,6 +330,11 @@
     </div>
 
     <div class="form-row">
+      <label>판매 링크 <span style="font-weight:400;color:#aaa;">(선택사항)</span></label>
+      <input type="text" id="f-saleUrl" placeholder="https://... 판매 페이지 URL">
+    </div>
+
+    <div class="form-row">
       <label>표지 이미지 URL <span style="font-weight:400;color:#aaa;">(직접 입력 — 선택사항)</span></label>
       <input type="text" id="f-coverUrl" placeholder="https://... 이미지 URL 직접 입력" oninput="onCoverUrlInput()">
       <div id="coverPreview" style="margin-top:8px;display:none;">
@@ -527,7 +532,7 @@ function renderTable() {
 //  모달 — 열기 / 닫기
 // ══════════════════════════════════
 function resetForm() {
-  ['f-title','f-author','f-price','f-date','f-isbn','f-coverUrl'].forEach(id => {
+  ['f-title','f-author','f-price','f-date','f-isbn','f-saleUrl','f-coverUrl'].forEach(id => {
     document.getElementById(id).value = '';
   });
   document.getElementById('f-category').value = 'GeoGebra';
@@ -569,6 +574,7 @@ function openEditModal(num) {
   document.getElementById('f-date').value = b.date ? formatDate(b.date) : '';
   document.getElementById('f-isbn').value = b.isbn || '';
   document.getElementById('f-isnew').value = b.isNew || '';
+  document.getElementById('f-saleUrl').value = b.saleUrl || '';
   document.getElementById('f-coverUrl').value = b.coverUrl || '';
   if (b.coverUrl) {
     document.getElementById('coverPreviewImg').src = b.coverUrl;
@@ -625,6 +631,7 @@ async function saveBook() {
     date:     document.getElementById('f-date').value.trim(),
     isbn:     document.getElementById('f-isbn').value.trim(),
     isNew:    document.getElementById('f-isnew').value,
+    saleUrl:  document.getElementById('f-saleUrl').value.trim(),
     coverUrl: document.getElementById('f-coverUrl').value.trim()
   };
 
