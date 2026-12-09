@@ -750,7 +750,7 @@ function updateStats() {
 // ── Apps Script URL ──
 const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw__vFMU5YHjBHByODwrojl9A0_VPYM30r3gJnZ-EN_LbW9ZnTsLuuoWOP_wE_7jg3C/exec';
 function getAppsScriptUrl() {
-  return localStorage.getItem('appsScriptUrl') || DEFAULT_SCRIPT_URL;
+  return DEFAULT_SCRIPT_URL; // 브라우저에 저장된 옛 URL은 무시
 }
 
 // ── Apps Script 설정 배너 ──
@@ -767,7 +767,7 @@ function saveScriptUrlFromBanner() {
   if (!input) return;
   const url = input.value.trim();
   if (!url) { alert('Apps Script URL을 입력해주세요.'); return; }
-  localStorage.setItem('appsScriptUrl', url);
+  localStorage.setItem('appsScriptUrlOverride', url);
   hideScriptBanner();
   init();
 }
