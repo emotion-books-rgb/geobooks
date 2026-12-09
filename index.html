@@ -179,7 +179,14 @@ nav {
 }
 .filter-select:focus { border-color: #3a7d44; }
 
-.books-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.books-grid-4 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; } /* 전체 도서: 신간(5열)보다 작게 */
+.books-grid-4 .book-cover { padding: 6px; }
+.books-grid-4 .book-info { padding: 10px; }
+.books-grid-4 .book-cat { font-size: 9px; margin-bottom: 3px; }
+.books-grid-4 .book-title { font-size: 12px; }
+.books-grid-4 .book-author { font-size: 10px; margin-bottom: 8px; }
+.books-grid-4 .book-price { font-size: 12px; }
+.books-grid-4 .badge { font-size: 9px; padding: 2px 7px; }
 
 /* 페이지네이션 */
 .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
@@ -229,7 +236,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 /* ── 반응형 ── */
 @media (max-width: 1100px) {
   .new-grid { grid-template-columns: repeat(4, 1fr); }
-  .books-grid-4 { grid-template-columns: repeat(3, 1fr); }
+  .books-grid-4 { grid-template-columns: repeat(5, 1fr); }
   .publish-cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
@@ -239,7 +246,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .section { padding: 56px 24px; }
   .new-banner { padding: 12px 24px; }
   .new-grid { grid-template-columns: repeat(3, 1fr); }
-  .books-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .books-grid-4 { grid-template-columns: repeat(4, 1fr); }
   footer { padding: 40px 24px; }
 }
 @media (max-width: 600px) {
@@ -248,7 +255,9 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .hero { padding: 36px 16px; } .hero h1 { font-size: 24px; }
   .section { padding: 44px 16px; }
   .new-grid { grid-template-columns: repeat(2, 1fr); }
-  .books-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .books-grid-4 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .books-grid-4 .book-info { padding: 8px; }
+  .books-grid-4 .book-title { font-size: 11px; }
   .publish-cards { grid-template-columns: 1fr; }
   footer { padding: 36px 16px 24px; }
   .search-box { width: 100%; }
