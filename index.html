@@ -315,6 +315,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
       <span class="detail-badge" id="detailBadge"></span>
       <div class="detail-row"><span class="detail-label">출판일</span><span id="detailDate"></span></div>
       <div class="detail-row"><span class="detail-label">ISBN</span><span id="detailIsbn"></span></div>
+      <div class="detail-row" id="detailSaleRow" style="display:none;"><span class="detail-label">구매</span><a id="detailSaleUrl" href="#" target="_blank" rel="noopener" style="color:#2e7d32;font-weight:600;text-decoration:underline;">구매 링크 →</a></div>
       <div id="detailAdminBtn" style="display:none;">
         <a class="modal-edit-btn" id="detailEditLink" href="admin.html">관리자 페이지에서 수정</a>
       </div>
@@ -789,6 +790,7 @@ async function loadBooksFromSheet(scriptUrl) {
     isbn:     b.isbn     || b['isbn']     || '',
     status:   b.status   || b.isNew      || b['신간']     || '판매중',
     coverUrl: b.coverUrl || b['coverUrl'] || '',
+    saleUrl:  b.saleUrl  || b['saleUrl']  || '',
   }));
 }
 
@@ -881,6 +883,16 @@ function openBookDetail(idx) {
   }
   document.getElementById('detailDate').textContent = formatDetailDate(b.date);
   document.getElementById('detailIsbn').textContent = b.isbn || '-';
+
+  // 구매 링크
+  const saleRow = document.getElementById('detailSaleRow');
+  const saleLink = document.getElementById('detailSaleUrl');
+  if (b.saleUrl) {
+    saleLink.href = b.saleUrl;
+    saleRow.style.display = 'flex';
+  } else {
+    saleRow.style.display = 'none';
+  }
 
   const badge = document.getElementById('detailBadge');
   badge.textContent = b.status || '';
