@@ -714,6 +714,16 @@ async function saveBook() {
     // 3) 목록 새로고침
     await loadBooksFromSheet();
 
+    // 4) 판매 링크가 실제로 시트에 기록됐는지 확인 (원인 진단)
+    if (bookData.saleUrl) {
+      const saved = books.find(b => String(b.num) === String(savedNum));
+      if (!books.some(b => 'saleUrl' in b)) {
+        showStatus('⚠️ 저장은 됐지만, 연결된 Apps Script가 판매 링크(saleUrl)를 모르는 옛 버전입니다. Apps Script에 새 코드를 붙여넣고 "새 버전"으로 배포한 뒤 URL을 확인해주세요.', 'error');
+      } else if (!saved || !saved.saleUrl) {
+        showStatus('⚠️ 저장은 됐지만 판매 링크가 시트에 기록되지 않았습니다. 시트 J열 헤더가 saleUrl인지, J열에 값이 들어갔는지 확인해주세요.', 'error');
+      }
+    }
+
   } catch (e) {
     showStatus(`❌ 저장 실패: ${e.message}`, 'error');
   } finally {
