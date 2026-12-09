@@ -125,7 +125,16 @@ nav {
 }
 .book-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
 .book-cover {
-  height: 200px; display: flex; align-items: center; justify-content: center; padding: 16px;
+  display: block; padding: 8px; box-sizing: border-box;
+}
+/* 책 표지 비율 188:257 */
+.book-cover-ph {
+  width: 100%; aspect-ratio: 188 / 257;
+  display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box;
+}
+.book-cover-img {
+  display: block; width: 100%; aspect-ratio: 188 / 257; height: auto;
+  object-fit: cover; border-radius: 4px; box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
 }
 .book-cover-label { font-size: 9px; letter-spacing: 1.5px; color: rgba(255,255,255,0.7); margin-bottom: 6px; text-transform: uppercase; }
 .book-cover-title { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.35; text-align: center; }
@@ -565,14 +574,16 @@ function bookCardHTML(b) {
   }
   const imgUrl = toDriveThumb(b.coverUrl);
   const coverHTML = b.coverUrl
-    ? `<div class="book-cover" style="background:#f0ede8;padding:8px;">
-        <img src="${imgUrl}" alt="${b.title}" style="width:100%;height:184px;object-fit:cover;border-radius:4px;box-shadow:2px 2px 8px rgba(0,0,0,0.15);"
+    ? `<div class="book-cover" style="background:#f0ede8;">
+        <img class="book-cover-img" src="${imgUrl}" alt="${b.title}"
           onerror="this.style.display='none'">
        </div>`
     : `<div class="book-cover" style="background:linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2});">
-        <div style="text-align:center;">
-          <div class="book-cover-label">${b.coverLabel||b.category||''}</div>
-          <div class="book-cover-title">${coverTitle}</div>
+        <div class="book-cover-ph">
+          <div style="text-align:center;">
+            <div class="book-cover-label">${b.coverLabel||b.category||''}</div>
+            <div class="book-cover-title">${coverTitle}</div>
+          </div>
         </div>
        </div>`;
   const idx = allBooks.indexOf(b);
