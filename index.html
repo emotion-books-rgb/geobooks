@@ -206,6 +206,19 @@ nav {
 .pub-card h4 { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
 .pub-card p { margin: 0; font-size: 12px; color: #666; line-height: 1.6; }
 
+/* ── 자료실 ── */
+.res-list { max-width: 880px; margin: 0 auto; border-top: 2px solid #1a1a1a; }
+.res-item { display: flex; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #e8e8e8; }
+.res-item:hover { background: #f8faf8; }
+.res-type { flex: 0 0 auto; min-width: 52px; text-align: center; font-size: 11px; font-weight: 700; color: #3a7d44; background: #e8f4e8; border-radius: 10px; padding: 3px 10px; }
+.res-main { flex: 1; min-width: 0; }
+.res-title { font-size: 15px; font-weight: 600; color: #1a1a1a; margin: 0 0 3px; word-break: keep-all; }
+.res-desc { font-size: 12px; color: #777; margin: 0; line-height: 1.6; }
+.res-date { flex: 0 0 auto; font-size: 12px; color: #999; }
+.res-down { flex: 0 0 auto; padding: 7px 16px; border: 1.5px solid #3a7d44; border-radius: 20px; font-size: 12px; font-weight: 600; color: #3a7d44; background: #fff; }
+.res-down:hover { background: #3a7d44; color: #fff; }
+.res-empty { text-align: center; padding: 56px 0; font-size: 14px; color: #999; }
+
 /* ── 회사 소개 ── */
 .about-layout { display: flex; gap: 72px; align-items: center; flex-wrap: wrap; }
 .about-text { flex: 1 1 480px; }
@@ -265,10 +278,17 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .books-grid-4 .book-info { padding: 8px; }
   .books-grid-4 .book-title { font-size: 11px; }
   .publish-cards { grid-template-columns: 1fr; }
+  .res-item { flex-wrap: wrap; gap: 8px 10px; }
+  .res-date { display: none; }
+  .res-main { flex: 1 1 60%; }
   footer { padding: 36px 16px 24px; }
   .search-box { width: 100%; }
   .book-detail-modal .modal-inner { flex-direction: column; }
   .book-detail-modal .modal-cover { width: 100%; max-width: 180px; margin: 0 auto; }
+}
+
+@media (max-width: 400px) {
+  .nav-item { font-size: 12px; padding: 0 3px; }
 }
 
 /* ── 도서 상세 모달 ── */
@@ -478,6 +498,18 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
     <div style="text-align:center;">
       <a href="mailto:emotion-books@naver.com" class="btn-green" style="font-size:15px;padding:14px 48px;">출판 문의 이메일 보내기</a>
     </div>
+  </div>
+</section>
+
+<!-- ── 자료실 ── -->
+<section class="section section-bg" id="resources">
+  <div class="section-inner">
+    <div class="section-head" style="text-align:center;">
+      <div class="section-label">RESOURCES</div>
+      <h2 class="section-title">자료실</h2>
+      <p class="section-sub">출판 신청서 양식, 원고 작성 가이드 등 필요한 자료를 내려받으세요.</p>
+    </div>
+    <div class="res-list" id="resList"></div>
   </div>
 </section>
 
@@ -745,6 +777,33 @@ function goPage(p) {
   document.getElementById('all-books').scrollIntoView({ behavior:'smooth' });
 }
 
+// ── 자료실 ──
+// 자료를 추가하려면 아래 목록에 한 줄씩 추가하세요.
+// type: 양식 / 가이드 / 기타 · url: 파일 또는 페이지 주소 · date: 'YYYY-MM-DD'
+const RESOURCES = [
+  // { type: '양식', title: '출판 신청서', desc: '출판 문의 시 작성해 주세요.', url: 'https://...', date: '2026-12-24' },
+];
+function renderResources() {
+  const el = document.getElementById('resList');
+  if (!el) return;
+  if (!RESOURCES.length) {
+    el.innerHTML = '<div class="res-empty">등록된 자료가 없습니다.</div>';
+    return;
+  }
+  const esc = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  el.innerHTML = RESOURCES.map(r => `
+    <div class="res-item">
+      <span class="res-type">${esc(r.type || '자료')}</span>
+      <div class="res-main">
+        <p class="res-title">${esc(r.title)}</p>
+        ${r.desc ? `<p class="res-desc">${esc(r.desc)}</p>` : ''}
+      </div>
+      <span class="res-date">${esc(r.date)}</span>
+      <a class="res-down" href="${esc(r.url)}" target="_blank" rel="noopener">내려받기</a>
+    </div>`).join('');
+}
+renderResources();
+
 // ── 네비게이션 (분야 드롭다운) ──
 function buildNav() {
   const menu = document.getElementById('navMenu');
@@ -752,6 +811,7 @@ function buildNav() {
     { label: '신간 도서', href: '#new-books' },
     { label: '분야별 도서', dropdown: true },
     { label: '출판신청', href: '#publish' },
+    { label: '자료실', href: '#resources' },
     { label: '회사안내', href: '#about' },
   ];
   menu.innerHTML = mainLinks.map(item => {
