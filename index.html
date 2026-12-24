@@ -217,6 +217,10 @@ nav {
 .res-date { flex: 0 0 auto; font-size: 12px; color: #999; }
 .res-down { flex: 0 0 auto; padding: 7px 16px; border: 1.5px solid #3a7d44; border-radius: 20px; font-size: 12px; font-weight: 600; color: #3a7d44; background: #fff; }
 .res-down:hover { background: #3a7d44; color: #fff; }
+.res-tools { max-width: 880px; margin: 0 auto 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.res-tools .search-box { width: 200px; }
+.detail-res-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.detail-res-list a { font-size: 13px; color: #2e7d32; font-weight: 600; text-decoration: underline; }
 .res-empty { text-align: center; padding: 56px 0; font-size: 14px; color: #999; }
 
 /* ── 회사 소개 ── */
@@ -278,6 +282,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .books-grid-4 .book-info { padding: 8px; }
   .books-grid-4 .book-title { font-size: 11px; }
   .publish-cards { grid-template-columns: 1fr; }
+  .res-tools .search-box { width: 100%; }
   .res-item { flex-wrap: wrap; gap: 8px 10px; }
   .res-date { display: none; }
   .res-main { flex: 1 1 60%; }
@@ -360,6 +365,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
       <div class="detail-row"><span class="detail-label">출판일</span><span id="detailDate"></span></div>
       <div class="detail-row"><span class="detail-label">ISBN</span><span id="detailIsbn"></span></div>
       <div class="detail-row" id="detailSaleRow" style="display:none;"><span class="detail-label">구매</span><a id="detailSaleUrl" href="#" target="_blank" rel="noopener" style="color:#2e7d32;font-weight:600;text-decoration:underline;">구매 링크 →</a></div>
+      <div class="detail-row" id="detailRes" style="display:none;flex-direction:column;align-items:flex-start;"></div>
       <div id="detailAdminBtn" style="display:none;">
         <a class="modal-edit-btn" id="detailEditLink" href="admin.html">관리자 페이지에서 수정</a>
       </div>
@@ -507,9 +513,14 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
     <div class="section-head" style="text-align:center;">
       <div class="section-label">RESOURCES</div>
       <h2 class="section-title">자료실</h2>
-      <p class="section-sub">출판 신청서 양식, 원고 작성 가이드 등 필요한 자료를 내려받으세요.</p>
+      <p class="section-sub">출판 신청서 양식, 원고 작성 가이드, 도서별 자료를 내려받으세요.</p>
+    </div>
+    <div class="res-tools">
+      <div class="tab-bar" id="resTabBar"></div>
+      <input type="text" class="search-box" id="resSearch" placeholder="자료 검색..." oninput="onResSearch(this.value)">
     </div>
     <div class="res-list" id="resList"></div>
+    <div class="pagination" id="resPager"></div>
   </div>
 </section>
 
@@ -777,32 +788,83 @@ function goPage(p) {
   document.getElementById('all-books').scrollIntoView({ behavior:'smooth' });
 }
 
-// ── 자료실 ──
-// 자료를 추가하려면 아래 목록에 한 줄씩 추가하세요.
-// type: 양식 / 가이드 / 기타 · url: 파일 또는 페이지 주소 · date: 'YYYY-MM-DD'
-const RESOURCES = [
-  // { type: '양식', title: '출판 신청서', desc: '출판 문의 시 작성해 주세요.', url: 'https://...', date: '2026-12-24' },
-];
+// ── 자료실 (구글 시트 '자료실' 탭에서 불러옴) ──
+let allResources = [];
+let resCat = '전체', resQuery = '', resPage = 1;
+const RES_PAGE = 10;
+const escHtml = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u||'').trim()) ? String(u).trim() : '#';
+const isbnKey = v => String(v||'').replace(/[^0-9Xx]/g,'');
+
+async function loadResources(scriptUrl) {
+  try {
+    const res = await fetch(scriptUrl + '?action=getResources&t=' + Date.now());
+    const json = await res.json();
+    allResources = json.resources || [];
+  } catch (e) {
+    console.warn('자료실 로드 실패:', e);
+    allResources = [];
+  }
+  buildResources();
+}
+
+function buildResources() {
+  const cats = ['전체', ...new Set(allResources.map(r => r.category).filter(Boolean))];
+  const bar = document.getElementById('resTabBar');
+  bar.innerHTML = cats.map(c => {
+    const n = c === '전체' ? allResources.length : allResources.filter(r => r.category === c).length;
+    return `<button class="tab-btn ${c===resCat?'active':''}" data-cat="${escHtml(c)}">${escHtml(c)} (${n})</button>`;
+  }).join('');
+  bar.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { resCat = b.dataset.cat; resPage = 1; buildResources(); });
+  renderResources();
+}
+
 function renderResources() {
   const el = document.getElementById('resList');
-  if (!el) return;
-  if (!RESOURCES.length) {
-    el.innerHTML = '<div class="res-empty">등록된 자료가 없습니다.</div>';
-    return;
+  const q = resQuery.trim().toLowerCase();
+  const list = allResources
+    .filter(r => (resCat === '전체' || r.category === resCat) &&
+      (!q || (r.title+' '+r.desc+' '+r.category).toLowerCase().includes(q)))
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)) || (b.num - a.num));
+  const pages = Math.max(1, Math.ceil(list.length / RES_PAGE));
+  if (resPage > pages) resPage = pages;
+  const rows = list.slice((resPage-1)*RES_PAGE, resPage*RES_PAGE);
+  if (!rows.length) {
+    el.innerHTML = `<div class="res-empty">${allResources.length ? '검색 결과가 없습니다.' : '등록된 자료가 없습니다.'}</div>`;
+  } else {
+    el.innerHTML = rows.map(r => `
+      <div class="res-item">
+        <span class="res-type">${escHtml(r.category)}</span>
+        <div class="res-main">
+          <p class="res-title">${escHtml(r.title)}</p>
+          ${r.desc ? `<p class="res-desc">${escHtml(r.desc)}</p>` : ''}
+        </div>
+        <span class="res-date">${escHtml(r.date)}</span>
+        <a class="res-down" href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">열기</a>
+      </div>`).join('');
   }
-  const esc = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  el.innerHTML = RESOURCES.map(r => `
-    <div class="res-item">
-      <span class="res-type">${esc(r.type || '자료')}</span>
-      <div class="res-main">
-        <p class="res-title">${esc(r.title)}</p>
-        ${r.desc ? `<p class="res-desc">${esc(r.desc)}</p>` : ''}
-      </div>
-      <span class="res-date">${esc(r.date)}</span>
-      <a class="res-down" href="${esc(r.url)}" target="_blank" rel="noopener">내려받기</a>
-    </div>`).join('');
+  const pg = document.getElementById('resPager');
+  if (pages <= 1) { pg.innerHTML = ''; return; }
+  let h = `<button class="pg-btn" ${resPage===1?'disabled':''} data-p="${resPage-1}">‹</button>`;
+  for (let i = 1; i <= pages; i++) h += `<button class="pg-btn ${i===resPage?'active':''}" data-p="${i}">${i}</button>`;
+  h += `<button class="pg-btn" ${resPage===pages?'disabled':''} data-p="${resPage+1}">›</button>`;
+  pg.innerHTML = h;
+  pg.querySelectorAll('.pg-btn').forEach(b => b.onclick = () => { resPage = +b.dataset.p; renderResources(); });
 }
-renderResources();
+
+function onResSearch(v) { resQuery = v; resPage = 1; renderResources(); }
+
+// 도서 상세 창: 관련 자료
+function renderDetailResources(isbn) {
+  const box = document.getElementById('detailRes');
+  if (!box) return;
+  const k = isbnKey(isbn);
+  const rel = k ? allResources.filter(r => isbnKey(r.isbn) === k) : [];
+  if (!rel.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'block';
+  box.innerHTML = '<span class="detail-label">관련 자료</span><div class="detail-res-list">' +
+    rel.map(r => `<a href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">📎 ${escHtml(r.title)}</a>`).join('') + '</div>';
+}
 
 // ── 네비게이션 (분야 드롭다운) ──
 function buildNav() {
@@ -923,6 +985,7 @@ async function init() {
   buildNewSection();
   buildAllSection();
   updateStats();
+  if (scriptUrl) loadResources(scriptUrl); else buildResources();
 }
 
 init();
@@ -991,6 +1054,7 @@ function openBookDetail(idx) {
 
   // 관리자 버튼
   const isAdmin = sessionStorage.getItem('geobooks_admin') === '1';
+  renderDetailResources(b.isbn);
   document.getElementById('detailAdminBtn').style.display = isAdmin ? 'block' : 'none';
 
   document.getElementById('bookDetailModal').classList.add('open');
