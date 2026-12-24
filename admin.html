@@ -246,6 +246,7 @@
   <div class="pane-tabs">
     <button class="pane-tab active" id="tab-books" onclick="switchPane('books')">📚 도서</button>
     <button class="pane-tab" id="tab-res" onclick="switchPane('res')">📁 자료실</button>
+    <button class="pane-tab" id="tab-teacher" onclick="switchPane('teacher')">🔒 교사 인증</button>
   </div>
 
   <div id="booksPane">
@@ -302,7 +303,7 @@
         <thead>
           <tr>
             <th style="width:50px;">번호</th>
-            <th style="width:110px;">분류</th>
+            <th style="width:120px;">범위 / 분류</th>
             <th>제목</th>
             <th style="width:130px;">관련 ISBN</th>
             <th style="width:100px;">날짜</th>
@@ -313,6 +314,29 @@
         <tbody id="resTableBody">
           <tr><td colspan="7" class="empty">「자료실」 탭을 열면 목록을 불러옵니다.</td></tr>
         </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ 교사 인증 관리 ══════════ -->
+  <div id="teacherPane" style="display:none;">
+    <div class="panel">
+      <h3>🔑 관리자 인증키</h3>
+      <div class="row">
+        <input type="password" id="adminTokenInput" placeholder="Apps Script의 ADMIN_TOKEN 값을 입력하세요">
+        <button class="btn btn-gray" onclick="saveAdminToken()">저장</button>
+        <button class="btn btn-blue" onclick="loadTeacherPane()">🔄 불러오기</button>
+      </div>
+    </div>
+
+    <h3 style="margin:18px 0 10px;font-size:15px;">교사 인증 신청 <span style="font-weight:400;color:#888;font-size:13px;">(총 <strong id="tCount">0</strong>명)</span></h3>
+    <div class="books-table">
+      <table>
+        <thead><tr>
+          <th style="width:50px;">번호</th><th style="width:90px;">이름</th><th>학교</th><th style="width:100px;">과목</th>
+          <th>이메일</th><th style="width:100px;">신청일</th><th style="width:80px;">상태</th><th style="width:190px;">관리</th>
+        </tr></thead>
+        <tbody id="tTableBody"><tr><td colspan="8" class="empty">인증키를 저장하고 「불러오기」를 누르세요.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -409,6 +433,15 @@
       <button class="modal-close" onclick="closeResModal()">✕</button>
     </div>
     <input type="hidden" id="r-num">
+    <input type="hidden" id="r-oldscope">
+    <div class="form-row">
+      <label>공개 범위 *</label>
+      <select id="r-scope" onchange="onScopeChange()">
+        <option value="public">누구나 볼 수 있음 (인증 없이)</option>
+        <option value="teacher">🔒 교사 인증 필요</option>
+      </select>
+      <div class="cover-auto-hint" id="scopeHint" style="display:none;">인증된 교사에게만 홈페이지에 표시됩니다. 「교사 인증」 탭에 관리자 인증키가 저장되어 있어야 합니다.</div>
+    </div>
     <div class="form-row">
       <label>제목 *</label>
       <input type="text" id="r-title" placeholder="예: 출판 신청서 양식">
@@ -452,6 +485,7 @@
     </div>
   </div>
 </div>
+
 
 <script>
 'use strict';
@@ -918,11 +952,15 @@ let resLoaded = false;
 const rEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function switchPane(name) {
-  document.getElementById('booksPane').style.display = name === 'books' ? 'block' : 'none';
-  document.getElementById('resPane').style.display = name === 'res' ? 'block' : 'none';
-  document.getElementById('tab-books').classList.toggle('active', name === 'books');
-  document.getElementById('tab-res').classList.toggle('active', name === 'res');
+  ['books','res','teacher'].forEach(n => {
+    document.getElementById(n === 'books' ? 'booksPane' : n + 'Pane').style.display = n === name ? 'block' : 'none';
+    document.getElementById('tab-' + n).classList.toggle('active', n === name);
+  });
   if (name === 'res' && !resLoaded) loadResources();
+  if (name === 'teacher') {
+    document.getElementById('adminTokenInput').value = sessionStorage.getItem('geobooksAdminToken') || '';
+    if (sessionStorage.getItem('geobooksAdminToken') && !teacherLoaded) loadTeacherPane();
+  }
 }
 
 async function loadResources() {
@@ -933,10 +971,19 @@ async function loadResources() {
     const res = await fetch(`${url}?action=getResources&t=${Date.now()}`);
     const json = await res.json();
     if (json.error) throw new Error(json.error);
-    resources = json.resources || [];
+    resources = (json.resources || []).map(r => Object.assign({ scope: 'public' }, r));
+    let note = '';
+    if (sessionStorage.getItem('geobooksAdminToken')) {
+      try {
+        const m = await tPost('adminTmatList');
+        resources = resources.concat((m.materials || []).map(r => Object.assign({ scope: 'teacher', isbn: '' }, r)));
+      } catch (e) { note = ` (교사용 자료는 불러오지 못했습니다: ${e.message})`; }
+    } else {
+      note = ' (교사용 자료를 보려면 「교사 인증」 탭에서 관리자 인증키를 저장하세요)';
+    }
     resLoaded = true;
     renderResTable();
-    showStatus(`✅ 자료 ${resources.length}개를 불러왔습니다.`, 'info');
+    showStatus(`✅ 자료 ${resources.length}개를 불러왔습니다.${note}`, note ? 'error' : 'info');
   } catch (e) {
     showStatus(`❌ 자료실 불러오기 실패: ${e.message} (Apps Script를 새 버전으로 다시 배포했는지 확인하세요)`, 'error');
   }
@@ -947,7 +994,6 @@ function renderResTable() {
   const sel = document.getElementById('resCatFilter');
   const cur = sel.value;
   sel.innerHTML = '<option value="">전체 분류</option>' + cats.map(c => `<option value="${rEsc(c)}" ${c===cur?'selected':''}>${rEsc(c)}</option>`).join('');
-  // 모달 분류 목록에 시트에 있는 분류 반영
   const rc = document.getElementById('r-category');
   const base = ['양식','가이드','도서별 자료','기타'];
   const extra = cats.filter(c => !base.includes(c));
@@ -964,22 +1010,30 @@ function renderResTable() {
   tb.innerHTML = list.map(r => `
     <tr>
       <td class="num-cell">${rEsc(r.num)}</td>
-      <td>${rEsc(r.category)}</td>
+      <td>${r.scope === 'teacher' ? '<span style="color:#c06020;font-weight:700;">🔒 교사</span>' : '<span style="color:#3a7d44;">공개</span>'}<div style="font-size:12px;color:#888;">${rEsc(r.category)}</div></td>
       <td><strong>${rEsc(r.title)}</strong>${r.desc ? `<div style="font-size:12px;color:#888;">${rEsc(r.desc)}</div>` : ''}</td>
       <td style="font-size:12px;color:#999;">${rEsc(r.isbn) || '-'}</td>
       <td style="font-size:12px;color:#999;">${rEsc(r.date) || '-'}</td>
       <td><a class="res-link" href="${/^https?:\/\//i.test(r.url) ? rEsc(r.url) : '#'}" target="_blank" rel="noopener">열기</a></td>
       <td>
-        <button class="btn btn-gray btn-sm" onclick="openResModal(${Number(r.num)})">수정</button>
-        <button class="btn btn-red btn-sm" onclick="deleteResource(${Number(r.num)})">삭제</button>
+        <button class="btn btn-gray btn-sm" onclick="openResModal(${Number(r.num)},'${r.scope}')">수정</button>
+        <button class="btn btn-red btn-sm" onclick="deleteResource(${Number(r.num)},'${r.scope}')">삭제</button>
       </td>
     </tr>`).join('');
 }
 
-function openResModal(num) {
-  const r = num ? resources.find(x => Number(x.num) === Number(num)) : null;
+function onScopeChange() {
+  const t = document.getElementById('r-scope').value === 'teacher';
+  document.getElementById('scopeHint').style.display = t ? 'block' : 'none';
+  document.getElementById('r-isbn').closest('.form-row').style.display = t ? 'none' : 'block';
+}
+
+function openResModal(num, scope) {
+  const r = num ? resources.find(x => Number(x.num) === Number(num) && x.scope === (scope || 'public')) : null;
   document.getElementById('resModalTitle').textContent = r ? '자료 수정' : '자료 추가';
   document.getElementById('r-num').value = r ? r.num : '';
+  document.getElementById('r-oldscope').value = r ? r.scope : '';
+  document.getElementById('r-scope').value = r ? r.scope : 'public';
   document.getElementById('r-title').value = r ? r.title : '';
   document.getElementById('r-desc').value = r ? r.desc : '';
   document.getElementById('r-url').value = r ? r.url : '';
@@ -989,6 +1043,7 @@ function openResModal(num) {
   if (r && [...rc.options].some(o => o.value === r.category)) rc.value = r.category; else rc.selectedIndex = 0;
   document.getElementById('r-category-new').style.display = 'none';
   document.getElementById('r-category-new').value = '';
+  onScopeChange();
   document.getElementById('resModal').classList.add('open');
 }
 function closeResModal() { document.getElementById('resModal').classList.remove('open'); }
@@ -998,23 +1053,34 @@ async function saveResource() {
   if (!url) { alert('Apps Script URL을 먼저 설정해주세요.'); return; }
   let category = document.getElementById('r-category').value;
   if (category === '__new__') category = document.getElementById('r-category-new').value.trim();
+  const scope = document.getElementById('r-scope').value, oldScope = document.getElementById('r-oldscope').value;
+  const num = document.getElementById('r-num').value || '';
   const data = {
-    num: document.getElementById('r-num').value || '',
+    num: scope === oldScope ? num : '',          // 범위가 바뀌면 새 항목으로 추가
     category: category || '기타',
     title: document.getElementById('r-title').value.trim(),
     desc: document.getElementById('r-desc').value.trim(),
     url: document.getElementById('r-url').value.trim(),
     date: document.getElementById('r-date').value,
-    isbn: document.getElementById('r-isbn').value.replace(/[^0-9Xx]/g, '')
+    isbn: scope === 'public' ? document.getElementById('r-isbn').value.replace(/[^0-9Xx]/g, '') : ''
   };
   if (!data.title) { alert('제목을 입력해주세요.'); return; }
   if (!/^https?:\/\//i.test(data.url)) { alert('구글 드라이브 링크(https://...)를 입력해주세요.'); return; }
+  if ((scope === 'teacher' || oldScope === 'teacher') && !sessionStorage.getItem('geobooksAdminToken')) {
+    alert('교사용 자료는 「교사 인증」 탭에서 관리자 인증키를 먼저 저장해주세요.'); return;
+  }
   const btn = document.getElementById('resSaveBtn'), msg = document.getElementById('resSavingMsg');
   btn.disabled = true; msg.style.display = 'inline';
   try {
-    const res = await fetch(`${url}?action=saveResource&data=${encodeURIComponent(JSON.stringify(data))}`, { method: 'POST' });
-    const json = await res.json();
-    if (json.error) throw new Error(json.error);
+    if (scope === 'teacher') {
+      await tPost('adminTmatSave', { item: data });
+    } else {
+      const res = await fetch(`${url}?action=saveResource&data=${encodeURIComponent(JSON.stringify(data))}`, { method: 'POST' });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error);
+    }
+    // 공개 범위를 바꾼 경우: 이전 쪽 항목 삭제
+    if (oldScope && oldScope !== scope && num) await removeRes(num, oldScope);
     closeResModal();
     showStatus('✅ 자료가 저장되었습니다.', 'info');
     await loadResources();
@@ -1025,21 +1091,82 @@ async function saveResource() {
   }
 }
 
-async function deleteResource(num) {
-  const r = resources.find(x => Number(x.num) === Number(num));
+async function removeRes(num, scope) {
+  if (scope === 'teacher') { await tPost('adminTmatDelete', { num }); return; }
+  const res = await fetch(`${getScriptUrl()}?action=deleteResource&num=${num}`);
+  const json = await res.json();
+  if (json.error || json.success === false) throw new Error(json.error || '삭제 실패');
+}
+
+async function deleteResource(num, scope) {
+  const r = resources.find(x => Number(x.num) === Number(num) && x.scope === scope);
   if (!confirm(`「${r ? r.title : num}」 자료를 삭제할까요?\n(구글 드라이브의 파일은 삭제되지 않습니다.)`)) return;
-  const url = getScriptUrl();
   showStatus('삭제 중...', 'loading');
+  try { await removeRes(num, scope); showStatus('✅ 삭제 완료!', 'info'); await loadResources(); }
+  catch (e) { showStatus(`❌ 삭제 실패: ${e.message}`, 'error'); }
+}
+
+// ══════════════════════════════════
+//  교사 인증 관리
+// ══════════════════════════════════
+let teachers = [], teacherLoaded = false;
+
+function saveAdminToken() {
+  const v = document.getElementById('adminTokenInput').value.trim();
+  if (!v) { alert('관리자 인증키를 입력해주세요.'); return; }
+  sessionStorage.setItem('geobooksAdminToken', v);
+  resLoaded = false;   // 자료실 목록을 다시 불러와 교사용 자료도 합치기
+  showStatus('✅ 인증키가 저장되었습니다. (이 브라우저 탭을 닫으면 지워집니다)', 'info');
+  loadTeacherPane();
+}
+async function tPost(action, payload) {
+  const url = getScriptUrl();
+  if (!url) throw new Error('Apps Script URL을 먼저 설정해주세요.');
+  const token = sessionStorage.getItem('geobooksAdminToken') || '';
+  const res = await fetch(`${url}?action=${action}`, { method: 'POST', body: JSON.stringify(Object.assign({ token }, payload || {})) });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error);
+  return json;
+}
+async function loadTeacherPane() {
+  showStatus('📡 교사 인증 정보를 불러오는 중...', 'loading');
   try {
-    const res = await fetch(`${url}?action=deleteResource&num=${num}`);
-    const json = await res.json();
-    if (json.error || json.success === false) throw new Error(json.error || '삭제 실패');
-    showStatus('✅ 삭제 완료!', 'info');
-    await loadResources();
+    const a = await tPost('adminTeacherList');
+    teachers = a.teachers || []; teacherLoaded = true;
+    renderTeachers();
+    showStatus('✅ 불러왔습니다.', 'info');
   } catch (e) {
-    showStatus(`❌ 삭제 실패: ${e.message}`, 'error');
+    showStatus(`❌ ${e.message} (Apps Script에 교사 인증 코드를 추가·재배포했는지, ADMIN_TOKEN 값이 같은지 확인하세요)`, 'error');
   }
 }
+function renderTeachers() {
+  document.getElementById('tCount').textContent = teachers.length;
+  const tb = document.getElementById('tTableBody');
+  if (!teachers.length) { tb.innerHTML = '<tr><td colspan="8" class="empty">신청이 없습니다.</td></tr>'; return; }
+  const color = { '대기': '#e06020', '승인': '#2e7d32', '거절': '#c62828' };
+  tb.innerHTML = teachers.slice().sort((a,b) => (b.num||0) - (a.num||0)).map(t => `
+    <tr>
+      <td class="num-cell">${rEsc(t.num)}</td><td><strong>${rEsc(t.name)}</strong></td><td>${rEsc(t.school)}</td><td>${rEsc(t.subject) || '-'}</td>
+      <td style="font-size:12px;">${rEsc(t.email)}</td><td style="font-size:12px;color:#999;">${rEsc(t.date)}</td>
+      <td style="font-weight:700;color:${color[t.status] || '#666'};">${rEsc(t.status)}</td>
+      <td>
+        ${t.status !== '승인' ? `<button class="btn btn-green btn-sm" onclick="setTeacher(${Number(t.num)},'승인')">승인</button>` : `<button class="btn btn-gray btn-sm" onclick="setTeacher(${Number(t.num)},'대기')">승인취소</button>`}
+        ${t.status !== '거절' ? `<button class="btn btn-orange btn-sm" onclick="setTeacher(${Number(t.num)},'거절')">거절</button>` : ''}
+        <button class="btn btn-red btn-sm" onclick="delTeacher(${Number(t.num)})">삭제</button>
+      </td>
+    </tr>`).join('');
+}
+async function setTeacher(num, status) {
+  try { await tPost('adminTeacherStatus', { num, status }); await loadTeacherPane(); }
+  catch (e) { showStatus(`❌ ${e.message}`, 'error'); }
+}
+async function delTeacher(num) {
+  const t = teachers.find(x => Number(x.num) === num);
+  if (!confirm(`「${t ? t.name + ' (' + t.school + ')' : num}」 신청을 삭제할까요?\n삭제하면 로그인할 수 없게 됩니다.`)) return;
+  try { await tPost('adminTeacherDelete', { num }); await loadTeacherPane(); }
+  catch (e) { showStatus(`❌ ${e.message}`, 'error'); }
+}
+
 
 // ══════════════════════════════════
 //  유틸

@@ -223,6 +223,25 @@ nav {
 .detail-res-list a { font-size: 13px; color: #2e7d32; font-weight: 600; text-decoration: underline; }
 .res-empty { text-align: center; padding: 56px 0; font-size: 14px; color: #999; }
 
+/* ── 교사 인증 자료 ── */
+.teacher-box { max-width: 880px; margin: 40px auto 0; background: #fff; border: 1px solid #e0e8e0; border-radius: 14px; padding: 28px 28px 24px; }
+.teacher-box h3 { margin: 0 0 6px; font-size: 18px; }
+.teacher-box > p { margin: 0 0 18px; font-size: 13px; color: #777; line-height: 1.7; }
+.t-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+.t-tabs button { padding: 8px 18px; border: 1.5px solid #ddd; border-radius: 20px; background: #fff; font-size: 13px; font-weight: 600; color: #666; cursor: pointer; font-family: inherit; }
+.t-tabs button.active { background: #3a7d44; border-color: #3a7d44; color: #fff; }
+.t-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.t-form input { padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; min-width: 0; }
+.t-form input:focus { outline: none; border-color: #3a7d44; }
+.t-form .full { grid-column: 1 / -1; }
+.t-submit { grid-column: 1 / -1; padding: 12px; border: none; border-radius: 8px; background: #3a7d44; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.t-submit:disabled { opacity: .5; cursor: default; }
+.t-msg { margin-top: 12px; font-size: 13px; line-height: 1.6; }
+.t-msg.err { color: #c62828; } .t-msg.ok { color: #2e7d32; }
+.t-hint { font-size: 12px; color: #999; margin-top: 10px; line-height: 1.6; }
+.t-logout { float: right; font-size: 12px; color: #888; cursor: pointer; text-decoration: underline; }
+.t-cat { margin: 18px 0 6px; font-size: 13px; font-weight: 700; color: #3a7d44; }
+
 /* ── 회사 소개 ── */
 .about-layout { display: flex; gap: 72px; align-items: center; flex-wrap: wrap; }
 .about-text { flex: 1 1 480px; }
@@ -283,6 +302,8 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .books-grid-4 .book-title { font-size: 11px; }
   .publish-cards { grid-template-columns: 1fr; }
   .res-tools .search-box { width: 100%; }
+  .t-form { grid-template-columns: 1fr; }
+  .teacher-box { padding: 22px 16px; }
   .res-item { flex-wrap: wrap; gap: 8px 10px; }
   .res-date { display: none; }
   .res-main { flex: 1 1 60%; }
@@ -521,6 +542,35 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
     </div>
     <div class="res-list" id="resList"></div>
     <div class="pagination" id="resPager"></div>
+
+    <!-- 교사 인증 자료 -->
+    <div class="teacher-box" id="teacherBox">
+      <h3>🔒 교사용 자료</h3>
+      <p>교사 인증을 받으신 선생님께 제공하는 자료입니다. 처음이시면 「인증 신청」에서 신청하고 비밀번호를 정해주세요. 확인 후 승인되면 이메일과 비밀번호로 로그인하실 수 있습니다.</p>
+      <div id="teacherGate">
+        <div class="t-tabs">
+          <button class="active" id="tTabLogin" onclick="showTeacherTab('login')">로그인</button>
+          <button id="tTabApply" onclick="showTeacherTab('apply')">인증 신청</button>
+        </div>
+        <form class="t-form" id="tLogin" onsubmit="return teacherLogin(event)">
+          <input class="full" type="email" id="tlEmail" placeholder="이메일" autocomplete="username" required>
+          <input class="full" type="password" id="tlPw" placeholder="비밀번호" autocomplete="current-password" required>
+          <button class="t-submit" type="submit" id="tlBtn">로그인</button>
+        </form>
+        <form class="t-form" id="tApply" style="display:none;" onsubmit="return teacherApply(event)">
+          <input type="text" id="taName" placeholder="이름" required>
+          <input type="text" id="taSchool" placeholder="학교" required>
+          <input type="text" id="taSubject" placeholder="담당 과목">
+          <input type="email" id="taEmail" placeholder="이메일 (로그인 아이디)" autocomplete="username" required>
+          <input type="password" id="taPw" placeholder="비밀번호 (6자 이상)" autocomplete="new-password" minlength="6" required>
+          <input type="password" id="taPw2" placeholder="비밀번호 확인" autocomplete="new-password" minlength="6" required>
+          <button class="t-submit" type="submit" id="taBtn">인증 신청하기</button>
+        </form>
+        <div class="t-msg" id="tMsg"></div>
+        <div class="t-hint">신청 내용은 교사 확인 용도로만 사용됩니다.</div>
+      </div>
+      <div id="teacherList" style="display:none;"></div>
+    </div>
   </div>
 </section>
 
@@ -864,6 +914,68 @@ function renderDetailResources(isbn) {
   box.style.display = 'block';
   box.innerHTML = '<span class="detail-label">관련 자료</span><div class="detail-res-list">' +
     rel.map(r => `<a href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">📎 ${escHtml(r.title)}</a>`).join('') + '</div>';
+}
+
+
+// ── 교사 인증 ──
+function tMsg(text, cls) { const m = document.getElementById('tMsg'); m.textContent = text || ''; m.className = 't-msg ' + (cls || ''); }
+function showTeacherTab(w) {
+  document.getElementById('tLogin').style.display = w === 'login' ? 'grid' : 'none';
+  document.getElementById('tApply').style.display = w === 'apply' ? 'grid' : 'none';
+  document.getElementById('tTabLogin').classList.toggle('active', w === 'login');
+  document.getElementById('tTabApply').classList.toggle('active', w === 'apply');
+  tMsg('');
+}
+async function teacherCall(action, payload) {
+  const url = getAppsScriptUrl();
+  if (!url) throw new Error('서버 연결 정보가 없습니다.');
+  const res = await fetch(url + '?action=' + action, { method: 'POST', body: JSON.stringify(payload) });
+  const json = await res.json();
+  if (json.error) throw new Error(json.error);
+  return json;
+}
+async function teacherApply(ev) {
+  ev.preventDefault();
+  const pw = document.getElementById('taPw').value;
+  if (pw !== document.getElementById('taPw2').value) { tMsg('비밀번호가 서로 다릅니다.', 'err'); return false; }
+  const btn = document.getElementById('taBtn'); btn.disabled = true; tMsg('신청 중...');
+  try {
+    await teacherCall('teacherApply', {
+      name: document.getElementById('taName').value, school: document.getElementById('taSchool').value,
+      subject: document.getElementById('taSubject').value, email: document.getElementById('taEmail').value, pw
+    });
+    document.getElementById('tApply').reset();
+    tMsg('신청이 접수되었습니다. 확인 후 승인되면 이메일과 방금 정하신 비밀번호로 로그인하실 수 있습니다.', 'ok');
+  } catch (e) { tMsg(e.message, 'err'); }
+  btn.disabled = false; return false;
+}
+async function teacherLogin(ev) {
+  ev.preventDefault();
+  const btn = document.getElementById('tlBtn'); btn.disabled = true; tMsg('확인 중...');
+  try {
+    const r = await teacherCall('teacherLogin', { email: document.getElementById('tlEmail').value, pw: document.getElementById('tlPw').value });
+    document.getElementById('tLogin').reset(); tMsg('');
+    renderTeacherMaterials(r.name, r.materials || []);
+  } catch (e) { tMsg(e.message, 'err'); }
+  btn.disabled = false; return false;
+}
+function renderTeacherMaterials(name, list) {
+  document.getElementById('teacherGate').style.display = 'none';
+  const box = document.getElementById('teacherList'); box.style.display = 'block';
+  const cats = [...new Set(list.map(r => r.category))];
+  const body = !list.length ? '<div class="res-empty">등록된 교사용 자료가 없습니다.</div>' :
+    cats.map(c => `<div class="t-cat">${escHtml(c)}</div><div class="res-list" style="max-width:none;border-top:1px solid #e8e8e8;">` +
+      list.filter(r => r.category === c).sort((a,b) => String(b.date).localeCompare(String(a.date))).map(r => `
+        <div class="res-item">
+          <div class="res-main"><p class="res-title">${escHtml(r.title)}</p>${r.desc ? `<p class="res-desc">${escHtml(r.desc)}</p>` : ''}</div>
+          <span class="res-date">${escHtml(r.date)}</span>
+          <a class="res-down" href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">열기</a>
+        </div>`).join('') + '</div>').join('');
+  box.innerHTML = `<span class="t-logout" onclick="teacherLogout()">로그아웃</span><p style="margin:0 0 4px;font-size:14px;"><strong>${escHtml(name)}</strong> 선생님, 환영합니다.</p>` + body;
+}
+function teacherLogout() {
+  document.getElementById('teacherList').style.display = 'none'; document.getElementById('teacherList').innerHTML = '';
+  document.getElementById('teacherGate').style.display = 'block'; showTeacherTab('login');
 }
 
 // ── 네비게이션 (분야 드롭다운) ──
