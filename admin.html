@@ -246,6 +246,7 @@
   <div class="pane-tabs">
     <button class="pane-tab active" id="tab-books" onclick="switchPane('books')">📚 도서</button>
     <button class="pane-tab" id="tab-res" onclick="switchPane('res')">📁 자료실</button>
+    <button class="pane-tab" id="tab-story" onclick="switchPane('story')">🎬 수학 이야기</button>
     <button class="pane-tab" id="tab-teacher" onclick="switchPane('teacher')">🔒 교사 인증</button>
   </div>
 
@@ -314,6 +315,24 @@
         <tbody id="resTableBody">
           <tr><td colspan="7" class="empty">「자료실」 탭을 열면 목록을 불러옵니다.</td></tr>
         </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════ 수학 이야기 관리 ══════════ -->
+  <div id="storyPane" style="display:none;">
+    <div class="toolbar">
+      <button class="btn btn-green" onclick="openStoryModal()">+ 새 이야기 추가</button>
+      <button class="btn btn-blue" onclick="loadStories()">🔄 새로고침</button>
+      <span class="book-count">총 <strong id="storyCount">0</strong>개</span>
+    </div>
+    <div class="books-table">
+      <table>
+        <thead><tr>
+          <th style="width:50px;">번호</th><th style="width:110px;">분류</th><th>제목</th>
+          <th style="width:130px;">관련 ISBN</th><th style="width:100px;">날짜</th><th style="width:60px;">링크</th><th style="width:100px;">관리</th>
+        </tr></thead>
+        <tbody id="storyTableBody"><tr><td colspan="7" class="empty">불러오는 중...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -486,6 +505,44 @@
   </div>
 </div>
 
+
+
+<!-- ══════════════ 수학 이야기 모달 ══════════════ -->
+<div class="modal-overlay" id="storyModalA">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="storyModalTitle">이야기 추가</h2>
+      <button class="modal-close" onclick="closeStoryModal()">✕</button>
+    </div>
+    <input type="hidden" id="s-num">
+    <div class="form-row"><label>제목 *</label><input type="text" id="s-title" placeholder="예: 지오지브라로 보는 이차함수"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>분류</label>
+        <input type="text" id="s-category" list="sCatList" placeholder="분류 선택 또는 직접 입력">
+        <datalist id="sCatList"><option value="수업 영상"><option value="직접 해보는 수학"><option value="저자 이야기"><option value="책 속으로"><option value="소식"></datalist></div>
+      <div class="form-row"><label>날짜</label><input type="date" id="s-date"></div>
+    </div>
+    <div class="form-row"><label>요약 <span style="font-weight:400;color:#aaa;">(선택사항, 카드에 2줄로 표시)</span></label><input type="text" id="s-desc"></div>
+    <div class="form-row">
+      <label>링크 *</label>
+      <input type="text" id="s-url" placeholder="유튜브 영상 · 지오지브라 자료 · 블로그/기사 주소">
+      <div class="cover-auto-hint" style="display:block;">유튜브 영상과 지오지브라(geogebra.org/m/…) 자료는 홈페이지 창 안에서 바로 재생·실행되고, 그 외 링크는 「원문 열기」로 연결됩니다.</div>
+    </div>
+    <div class="form-row">
+      <label>대표 이미지 주소 <span style="font-weight:400;color:#aaa;">(선택사항 — 유튜브는 자동, 구글 드라이브 이미지 링크도 가능)</span></label>
+      <input type="text" id="s-image" placeholder="https://...">
+    </div>
+    <div class="form-row">
+      <label>관련 도서 ISBN <span style="font-weight:400;color:#aaa;">(선택사항 — 입력하면 해당 도서 상세 창에도 표시)</span></label>
+      <input type="text" id="s-isbn" placeholder="13자리 ISBN">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-gray" onclick="closeStoryModal()">취소</button>
+      <span class="saving-msg" id="sSavingMsg">저장 중...</span>
+      <button class="btn btn-green" id="sSaveBtn" onclick="saveStory()">저장</button>
+    </div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -952,11 +1009,12 @@ let resLoaded = false;
 const rEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function switchPane(name) {
-  ['books','res','teacher'].forEach(n => {
+  ['books','res','story','teacher'].forEach(n => {
     document.getElementById(n === 'books' ? 'booksPane' : n + 'Pane').style.display = n === name ? 'block' : 'none';
     document.getElementById('tab-' + n).classList.toggle('active', n === name);
   });
   if (name === 'res' && !resLoaded) loadResources();
+  if (name === 'story' && !storiesLoaded) loadStories();
   if (name === 'teacher') {
     document.getElementById('adminTokenInput').value = sessionStorage.getItem('geobooksAdminToken') || '';
     if (sessionStorage.getItem('geobooksAdminToken') && !teacherLoaded) loadTeacherPane();
@@ -1168,6 +1226,93 @@ async function delTeacher(num) {
 }
 
 
+
+// ══════════════════════════════════
+//  수학 이야기 관리
+// ══════════════════════════════════
+let stories = [], storiesLoaded = false;
+
+function ensureToken() {
+  let t = sessionStorage.getItem('geobooksAdminToken');
+  if (!t) {
+    t = (prompt('관리자 인증키를 입력하세요. (Apps Script의 ADMIN_TOKEN 값)') || '').trim();
+    if (t) sessionStorage.setItem('geobooksAdminToken', t);
+  }
+  return t;
+}
+async function loadStories() {
+  const url = getScriptUrl();
+  if (!url) { showStatus('⚠️ Apps Script URL을 먼저 입력하고 저장해주세요.', 'error'); return; }
+  showStatus('📡 수학 이야기 목록 불러오는 중...', 'loading');
+  try {
+    const res = await fetch(`${url}?action=getStories&t=${Date.now()}`);
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+    stories = json.stories || []; storiesLoaded = true;
+    renderStories();
+    showStatus(`✅ 이야기 ${stories.length}개를 불러왔습니다.`, 'info');
+  } catch (e) {
+    showStatus(`❌ 불러오기 실패: ${e.message} (Apps Script를 새 버전으로 다시 배포했는지 확인하세요)`, 'error');
+  }
+}
+function renderStories() {
+  document.getElementById('storyCount').textContent = stories.length;
+  const tb = document.getElementById('storyTableBody');
+  if (!stories.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">등록된 이야기가 없습니다. 「+ 새 이야기 추가」를 눌러주세요.</td></tr>'; return; }
+  tb.innerHTML = stories.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)) || (b.num - a.num)).map(r => `
+    <tr>
+      <td class="num-cell">${rEsc(r.num)}</td><td>${rEsc(r.category)}</td>
+      <td><strong>${rEsc(r.title)}</strong>${r.desc ? `<div style="font-size:12px;color:#888;">${rEsc(r.desc)}</div>` : ''}</td>
+      <td style="font-size:12px;color:#999;">${rEsc(r.isbn) || '-'}</td>
+      <td style="font-size:12px;color:#999;">${rEsc(r.date) || '-'}</td>
+      <td><a class="res-link" href="${/^https?:\/\//i.test(r.url) ? rEsc(r.url) : '#'}" target="_blank" rel="noopener">열기</a></td>
+      <td><button class="btn btn-gray btn-sm" onclick="openStoryModal(${Number(r.num)})">수정</button>
+          <button class="btn btn-red btn-sm" onclick="deleteStory(${Number(r.num)})">삭제</button></td>
+    </tr>`).join('');
+}
+function openStoryModal(num) {
+  const r = num ? stories.find(x => Number(x.num) === Number(num)) : null;
+  document.getElementById('storyModalTitle').textContent = r ? '이야기 수정' : '이야기 추가';
+  document.getElementById('s-num').value = r ? r.num : '';
+  document.getElementById('s-title').value = r ? r.title : '';
+  document.getElementById('s-category').value = r ? r.category : '';
+  document.getElementById('s-desc').value = r ? r.desc : '';
+  document.getElementById('s-url').value = r ? r.url : '';
+  document.getElementById('s-image').value = r ? r.image : '';
+  document.getElementById('s-isbn').value = r ? r.isbn : '';
+  document.getElementById('s-date').value = r ? String(r.date).slice(0,10) : new Date().toISOString().slice(0,10);
+  document.getElementById('storyModalA').classList.add('open');
+}
+function closeStoryModal() { document.getElementById('storyModalA').classList.remove('open'); }
+async function saveStory() {
+  const item = {
+    num: document.getElementById('s-num').value || '',
+    title: document.getElementById('s-title').value.trim(),
+    category: document.getElementById('s-category').value.trim() || '기타',
+    desc: document.getElementById('s-desc').value.trim(),
+    url: document.getElementById('s-url').value.trim(),
+    image: document.getElementById('s-image').value.trim(),
+    date: document.getElementById('s-date').value,
+    isbn: document.getElementById('s-isbn').value.replace(/[^0-9Xx]/g, '')
+  };
+  if (!item.title) { alert('제목을 입력해주세요.'); return; }
+  if (!/^https?:\/\//i.test(item.url)) { alert('링크(https://...)를 입력해주세요.'); return; }
+  if (item.image && !/^https?:\/\//i.test(item.image)) { alert('이미지 주소는 https:// 로 시작해야 합니다.'); return; }
+  if (!ensureToken()) { alert('관리자 인증키가 필요합니다.'); return; }
+  const btn = document.getElementById('sSaveBtn'), msg = document.getElementById('sSavingMsg');
+  btn.disabled = true; msg.style.display = 'inline';
+  try { await tPost('adminStorySave', { item }); closeStoryModal(); showStatus('✅ 저장되었습니다.', 'info'); await loadStories(); }
+  catch (e) { showStatus(`❌ 저장 실패: ${e.message}`, 'error'); }
+  finally { btn.disabled = false; msg.style.display = 'none'; }
+}
+async function deleteStory(num) {
+  const r = stories.find(x => Number(x.num) === Number(num));
+  if (!confirm(`「${r ? r.title : num}」 이야기를 삭제할까요?`)) return;
+  if (!ensureToken()) return;
+  try { await tPost('adminStoryDelete', { num }); showStatus('✅ 삭제 완료!', 'info'); await loadStories(); }
+  catch (e) { showStatus(`❌ 삭제 실패: ${e.message}`, 'error'); }
+}
+
 // ══════════════════════════════════
 //  유틸
 // ══════════════════════════════════
@@ -1206,7 +1351,7 @@ function formatDate(raw) {
 
 // ESC 키 닫기
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModal(); closeResModal(); }
+  if (e.key === 'Escape') { closeModal(); closeResModal(); closeStoryModal(); }
 });
 
 // ══════════════════════════════════
