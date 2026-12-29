@@ -181,14 +181,6 @@ nav {
 }
 .filter-select:focus { border-color: #3a7d44; }
 
-.books-grid-4 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; } /* 전체 도서: 신간(5열)보다 작게 */
-.books-grid-4 .book-cover { padding: 6px; }
-.books-grid-4 .book-info { padding: 10px; }
-.books-grid-4 .book-cat { font-size: 9px; margin-bottom: 3px; }
-.books-grid-4 .book-title { font-size: 12px; }
-.books-grid-4 .book-author { font-size: 10px; margin-bottom: 8px; }
-.books-grid-4 .book-price { font-size: 12px; }
-.books-grid-4 .badge { font-size: 9px; padding: 2px 7px; }
 
 /* 페이지네이션 */
 .pagination { display: flex; gap: 6px; justify-content: center; margin-top: 40px; flex-wrap: wrap; }
@@ -298,7 +290,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 /* ── 반응형 ── */
 @media (max-width: 1100px) {
   .new-grid { grid-template-columns: repeat(4, 1fr); }
-  .books-grid-4 { grid-template-columns: repeat(5, 1fr); }
   .publish-cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
@@ -308,7 +299,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .section { padding: 56px 24px; }
   .new-banner { padding: 12px 24px; }
   .new-grid { grid-template-columns: repeat(3, 1fr); }
-  .books-grid-4 { grid-template-columns: repeat(4, 1fr); }
   footer { padding: 40px 24px; }
 }
 @media (min-width: 601px) and (max-width: 860px) {
@@ -326,9 +316,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .hero { padding: 36px 16px; } .hero h1 { font-size: 24px; }
   .section { padding: 44px 16px; }
   .new-grid { grid-template-columns: repeat(2, 1fr); }
-  .books-grid-4 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .books-grid-4 .book-info { padding: 8px; }
-  .books-grid-4 .book-title { font-size: 11px; }
   .publish-cards { grid-template-columns: 1fr; }
   .res-tools .search-box { width: 100%; }
   .t-form { grid-template-columns: 1fr; }
@@ -343,61 +330,63 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .res-main { flex: 1 1 60%; }
   footer { padding: 36px 16px 24px; }
   .search-box { width: 100%; }
-  .book-detail-modal .modal-inner { flex-direction: column; }
-  .book-detail-modal .modal-cover { width: 100%; max-width: 180px; margin: 0 auto; }
 }
 
-/* ── 도서 상세 모달 ── */
-.book-detail-modal {
-  display: none; position: fixed; inset: 0; z-index: 1000;
-  background: rgba(0,0,0,0.5); align-items: center; justify-content: center;
+/* ── 도서 게시판 (목록) ── */
+.board { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-top: 2px solid #1a1a1a; font-size: 14px; }
+.board th { padding: 13px 8px; font-size: 13px; font-weight: 600; color: #444; background: #f4f6f4; border-bottom: 1px solid #ddd; }
+.board td { padding: 13px 8px; text-align: center; color: #666; font-size: 13px; border-bottom: 1px solid #ebebeb; overflow-wrap: anywhere; }
+.board tbody tr { cursor: pointer; }
+.board tbody tr:hover { background: #f4f8f4; }
+.board .c-num { width: 64px; } .board .c-cat { width: 100px; } .board .c-author { width: 170px; }
+.board .c-date { width: 110px; } .board .c-price { width: 100px; } .board .c-state { width: 90px; }
+.board td.c-title { text-align: left; padding-left: 16px; }
+.board td.c-title a { font-size: 14px; font-weight: 500; color: #1a1a1a; line-height: 1.5; word-break: keep-all; }
+.board tr:hover td.c-title a { color: #3a7d44; text-decoration: underline; }
+.board td.board-empty { padding: 60px 8px; color: #999; cursor: default; }
+
+/* ── 도서 상세 (게시글 화면) ── */
+.book-view { background: #fff; border-top: 2px solid #1a1a1a; }
+.book-view[hidden], #bookListView[hidden] { display: none; }
+.view-head { padding: 22px 20px; border-bottom: 1px solid #ddd; background: #f9faf9; }
+.detail-category { font-size: 12px; font-weight: 600; color: #3a7d44; margin-bottom: 6px; }
+.detail-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.view-body { display: flex; gap: 40px; padding: 36px 20px 40px; align-items: flex-start; }
+.view-cover { width: 240px; min-height: 320px; flex-shrink: 0; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+.view-cover img { width: 100%; height: auto; display: block; }
+.view-info { flex: 1; min-width: 0; border-top: 1px solid #e8e8e8; }
+.detail-row { display: flex; gap: 12px; padding: 13px 4px; font-size: 14px; color: #333; border-bottom: 1px solid #eee; }
+.detail-label { color: #888; width: 72px; flex-shrink: 0; }
+.detail-row a { color: #2e7d32; font-weight: 600; text-decoration: underline; }
+.detail-row .detail-res-list { margin-top: 0; }
+.view-nav { border-top: 1px solid #ddd; }
+.view-nav a { display: flex; gap: 16px; padding: 13px 20px; font-size: 13px; border-bottom: 1px solid #ebebeb; color: #333; }
+.view-nav a:hover { background: #f4f8f4; color: #3a7d44; }
+.view-nav span { width: 72px; flex-shrink: 0; color: #888; }
+.view-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 20px 0 0; background: #f8faf8; }
+.view-btn { cursor: pointer; font-family: inherit; line-height: 1.5; padding: 10px 28px; border: 1.5px solid #3a7d44; border-radius: 6px; font-size: 13px; font-weight: 600; color: #3a7d44; background: #fff; }
+.view-btn.main { background: #3a7d44; color: #fff; }
+
+@media (max-width: 900px) {
+  .board .c-num, .board .c-price { display: none; }
+  .board .c-author { width: 130px; }
 }
-.book-detail-modal.open { display: flex; }
-.book-detail-modal .modal-inner {
-  background: #fff; border-radius: 16px; width: 90%; max-width: 640px;
-  max-height: 90vh; overflow-y: auto;
-  display: flex; gap: 0; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-  animation: modalIn 0.2s ease;
+@media (max-width: 600px) {
+  .board colgroup, .board thead { display: none; }
+  .board, .board tbody { display: block; }
+  .board tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 13px 6px; border-bottom: 1px solid #ebebeb; }
+  .board td { display: block; width: auto !important; padding: 0; border: 0; font-size: 12px; color: #888; }
+  .board td.c-num, .board td.c-price { display: none; }
+  .board td.c-title { flex: 0 0 100%; order: -1; padding: 0; }
+  .board td.c-author { max-width: 50%; }
+  .board td.c-state { margin-left: auto; }
+  .board td.board-empty { flex: 1; padding: 40px 0; }
+  .view-head { padding: 18px 14px; } .detail-title { font-size: 18px; }
+  .view-body { flex-direction: column; gap: 24px; padding: 24px 14px 28px; }
+  .view-cover { width: 170px; min-height: 226px; margin: 0 auto; }
+  .view-info { width: 100%; flex: none; }
+  .view-nav a { padding: 13px 14px; }
 }
-@keyframes modalIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-.book-detail-modal .modal-cover {
-  width: 200px; flex-shrink: 0; border-radius: 16px 0 0 16px; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-}
-.book-detail-modal .modal-cover img { width: 100%; height: 100%; object-fit: cover; }
-.book-detail-modal .modal-body { flex: 1; padding: 32px 28px; }
-.book-detail-modal .modal-close {
-  position: absolute; top: 16px; right: 20px;
-  font-size: 24px; cursor: pointer; color: #888; line-height: 1;
-  background: none; border: none;
-}
-.book-detail-modal .detail-category {
-  font-size: 11px; font-weight: 600; color: #3a7d44; letter-spacing: 1px;
-  text-transform: uppercase; margin-bottom: 8px;
-}
-.book-detail-modal .detail-title {
-  font-size: 20px; font-weight: 700; color: #1a1a1a; line-height: 1.4; margin-bottom: 6px;
-}
-.book-detail-modal .detail-author { font-size: 14px; color: #666; margin-bottom: 20px; }
-.book-detail-modal .detail-row {
-  display: flex; gap: 8px; align-items: center;
-  font-size: 13px; color: #444; margin-bottom: 8px;
-}
-.book-detail-modal .detail-label { color: #999; width: 60px; flex-shrink: 0; }
-.book-detail-modal .detail-price { font-size: 18px; font-weight: 700; color: #1a1a1a; margin: 16px 0 8px; }
-.book-detail-modal .detail-badge {
-  display: inline-block; padding: 2px 10px; border-radius: 20px;
-  font-size: 11px; font-weight: 700; margin-bottom: 20px;
-}
-.book-detail-modal .detail-badge.new { background: #fff3cd; color: #856404; }
-.book-detail-modal .detail-badge.sale { background: #e8f5e9; color: #2e7d32; }
-.book-detail-modal .modal-edit-btn {
-  display: inline-block; margin-top: 20px; padding: 10px 24px;
-  background: #3a7d44; color: #fff; border: none; border-radius: 8px;
-  font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
-  text-decoration: none;
-}
-.book-detail-modal .modal-edit-btn:hover { background: #2e6636; }
 </style>
 </head>
 <body>
@@ -412,28 +401,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
       <h3 id="storyTitle"></h3>
       <p id="storyDesc"></p>
       <a class="res-down" id="storyLink" href="#" target="_blank" rel="noopener">원문 열기</a>
-    </div>
-  </div>
-</div>
-
-<!-- ── 도서 상세 모달 ── -->
-<div class="book-detail-modal" id="bookDetailModal" onclick="if(event.target===this)closeBookDetail()">
-  <div class="modal-inner" style="position:relative;">
-    <button class="modal-close" onclick="closeBookDetail()">×</button>
-    <div class="modal-cover" id="detailCover"></div>
-    <div class="modal-body">
-      <div class="detail-category" id="detailCategory"></div>
-      <div class="detail-title" id="detailTitle"></div>
-      <div class="detail-author" id="detailAuthor"></div>
-      <div class="detail-price" id="detailPrice"></div>
-      <span class="detail-badge" id="detailBadge"></span>
-      <div class="detail-row"><span class="detail-label">출판일</span><span id="detailDate"></span></div>
-      <div class="detail-row"><span class="detail-label">ISBN</span><span id="detailIsbn"></span></div>
-      <div class="detail-row" id="detailSaleRow" style="display:none;"><span class="detail-label">구매</span><a id="detailSaleUrl" href="#" target="_blank" rel="noopener" style="color:#2e7d32;font-weight:600;text-decoration:underline;">구매 링크 →</a></div>
-      <div class="detail-row" id="detailRes" style="display:none;flex-direction:column;align-items:flex-start;"></div>
-      <div id="detailAdminBtn" style="display:none;">
-        <a class="modal-edit-btn" id="detailEditLink" href="admin.html">관리자 페이지에서 수정</a>
-      </div>
     </div>
   </div>
 </div>
@@ -534,6 +501,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
         <h2 class="section-title" style="margin:0;">전체 도서</h2>
       </div>
     </div>
+    <div id="bookListView">
     <!-- 분야 탭 -->
     <div class="tab-bar" id="allTabBar"></div>
     <!-- 검색·정렬 툴바 -->
@@ -547,8 +515,39 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
       </select>
       <span class="result-count" id="resultCount"></span>
     </div>
-    <div class="books-grid-4" id="allGrid"></div>
+    <table class="board">
+      <colgroup><col class="c-num"><col class="c-cat"><col><col class="c-author"><col class="c-date"><col class="c-price"><col class="c-state"></colgroup>
+      <thead><tr><th class="c-num">번호</th><th class="c-cat">분야</th><th>도서명</th><th class="c-author">저자</th><th class="c-date">출판일</th><th class="c-price">정가</th><th class="c-state">상태</th></tr></thead>
+      <tbody id="allGrid"></tbody>
+    </table>
     <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- 도서 상세 (게시글 화면) -->
+    <article class="book-view" id="bookView" hidden>
+      <div class="view-head">
+        <div class="detail-category" id="detailCategory"></div>
+        <h3 class="detail-title" id="detailTitle"></h3>
+      </div>
+      <div class="view-body">
+        <div class="view-cover" id="detailCover"></div>
+        <div class="view-info">
+          <div class="detail-row"><span class="detail-label">저자</span><span id="detailAuthor"></span></div>
+          <div class="detail-row"><span class="detail-label">정가</span><strong id="detailPrice"></strong></div>
+          <div class="detail-row"><span class="detail-label">출판일</span><span id="detailDate"></span></div>
+          <div class="detail-row"><span class="detail-label">ISBN</span><span id="detailIsbn"></span></div>
+          <div class="detail-row"><span class="detail-label">상태</span><span id="detailBadge"></span></div>
+          <div class="detail-row" id="detailSaleRow" style="display:none;"><span class="detail-label">구매</span><a id="detailSaleUrl" href="#" target="_blank" rel="noopener">구매 링크 →</a></div>
+          <div class="detail-row" id="detailRes" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="view-nav" id="detailNav"></div>
+      <div class="view-foot">
+        <a class="view-btn" id="detailAdminBtn" href="admin.html" style="display:none;">관리자 페이지에서 수정</a>
+        <button class="view-btn" id="copyLinkBtn" onclick="copyBookLink()">이 책 링크 복사</button>
+        <a class="view-btn main" href="#all-books">목록</a>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -693,6 +692,8 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 <script>
 // ── 데이터 ──
 let allBooks = [];
+let bookKeys = [];       // 도서별 주소 키 (allBooks와 같은 순서)
+let viewingIdx = -1;     // 상세를 보고 있는 도서 (-1이면 목록)
 let cats = [];           // 카테고리 목록
 let catCounts = {};      // 카테고리별 전체 수
 let catNewCounts = {};   // 카테고리별 신간 수
@@ -855,7 +856,36 @@ function dateNum(b) {
   return 0;
 }
 
+let currentList = [];    // 현재 분야·검색·정렬이 적용된 목록 (상세의 이전/다음에 사용)
+
+function shortDate(b) {
+  const m = String(b.date||'').match(/(\d{4})\s*[년.\-\/]\s*(\d{1,2})(?:\s*[월.\-\/]\s*(\d{1,2}))?/);
+  if (m) return [m[1], m[2].padStart(2,'0'), m[3] && m[3].padStart(2,'0')].filter(Boolean).join('.');
+  const n = String(dateNum(b));
+  if (n.length === 8) return `${n.slice(0,4)}.${n.slice(4,6)}.${n.slice(6)}`;
+  return b.year || '-';
+}
+
+// 게시판 한 줄
+function boardRowHTML(b, no) {
+  const idx = allBooks.indexOf(b);
+  return `
+    <tr onclick="if(!event.target.closest('a'))openBookDetail(${idx})">
+      <td class="c-num">${no}</td>
+      <td class="c-cat">${escHtml(b.category)}</td>
+      <td class="c-title"><a href="#book-${bookKeys[idx]}" onclick="rememberScroll()">${escHtml(b.title)}</a></td>
+      <td class="c-author">${escHtml(b.author)}</td>
+      <td class="c-date">${escHtml(shortDate(b))}</td>
+      <td class="c-price">${escHtml(b.price)}</td>
+      <td class="c-state">${statusBadge(b)}</td>
+    </tr>`;
+}
+
 function applyAll() {
+  if (viewingIdx >= 0) { // 상세를 보던 중 분야 메뉴를 누르면 목록으로
+    closeBookDetail();
+    history.replaceState(null, '', '#all-books');
+  }
   let list = allBooks.filter(b => {
     const catOk = currentAllCat === '전체' || b.category === currentAllCat;
     const q = currentSearch.toLowerCase();
@@ -867,9 +897,10 @@ function applyAll() {
   else if (currentSort === 'new-first') list = [...list].sort((a,b) => (b.status==='신간'?1:0)-(a.status==='신간'?1:0) || dateNum(b)-dateNum(a));
   else /* default: 최신 출판순 */ list = [...list].sort((a,b) => dateNum(b)-dateNum(a));
 
+  currentList = list;
   document.getElementById('resultCount').textContent = `${list.length}권`;
   const start = (currentPage-1)*PAGE;
-  document.getElementById('allGrid').innerHTML = list.slice(start, start+PAGE).map(bookCardHTML).join('') || '<div style="grid-column:1/-1;text-align:center;padding:60px;color:#aaa;">검색 결과가 없습니다.</div>';
+  document.getElementById('allGrid').innerHTML = list.slice(start, start+PAGE).map((b,i) => boardRowHTML(b, list.length-start-i)).join('') || '<tr><td colspan="7" class="board-empty">검색 결과가 없습니다.</td></tr>';
   renderPagination(list.length);
 }
 
@@ -962,7 +993,7 @@ function renderResources() {
 
 function onResSearch(v) { resQuery = v; resPage = 1; renderResources(); }
 
-// 도서 상세 창: 관련 자료
+// 도서 상세: 관련 자료
 function renderDetailResources(isbn) {
   const box = document.getElementById('detailRes');
   if (!box) return;
@@ -970,9 +1001,9 @@ function renderDetailResources(isbn) {
   const rel = k ? allResources.filter(r => isbnKey(r.isbn) === k) : [];
   const st = k ? allStories.filter(r => isbnKey(r.isbn) === k) : [];
   if (!rel.length && !st.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-  box.style.display = 'block';
+  box.style.display = 'flex';
   box.innerHTML = '<span class="detail-label">관련 자료</span><div class="detail-res-list">' +
-    st.map(r => `<a class="story-rel" href="#story" onclick="closeBookDetail();setTimeout(()=>openStory(${Number(r.num)}),50);return false;">${storyKind(r)==='video'?'🎬':storyKind(r)==='applet'?'📐':'📖'} ${escHtml(r.title)}</a>`).join('') +
+    st.map(r => `<a class="story-rel" href="#story" onclick="openStory(${Number(r.num)});return false;">${storyKind(r)==='video'?'🎬':storyKind(r)==='applet'?'📐':'📖'} ${escHtml(r.title)}</a>`).join('') +
     rel.map(r => `<a href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">📎 ${escHtml(r.title)}</a>`).join('') + '</div>';
 }
 
@@ -1226,6 +1257,10 @@ async function loadBooksFromSheet(scriptUrl) {
 
 // ── 초기화 ──
 async function init() {
+  if (location.hash.startsWith('#book-')) { // 외부 링크로 들어온 경우: 도서 자리로 먼저 이동
+    document.getElementById('allGrid').innerHTML = '<tr><td colspan="7" class="board-empty">도서 정보를 불러오는 중입니다…</td></tr>';
+    document.getElementById('all-books').scrollIntoView();
+  }
   const scriptUrl = getAppsScriptUrl();
   if (!scriptUrl) {
     // Apps Script URL 없으면 books.json 폴백 + 배너 표시
@@ -1260,32 +1295,78 @@ async function init() {
   allBooks.filter(b=>b.status==='신간').forEach(b=>{ newCnt[b.category]=(newCnt[b.category]||0)+1; });
   catNewCounts = newCnt;
 
+  // 도서별 고유 주소 (#book-ISBN, ISBN이 없거나 겹치면 번호)
+  const seen = new Set();
+  bookKeys = allBooks.map((b, i) => {
+    let k = isbnKey(b.isbn);
+    if (!k || seen.has(k)) k = 'n' + (b.num || b.id || i);
+    if (seen.has(k)) k = 'i' + i;
+    seen.add(k);
+    return k;
+  });
+
   buildNav();
   buildNewSection();
   buildAllSection();
   updateStats();
-  if (scriptUrl) { loadResources(scriptUrl); loadStories(scriptUrl); } else { buildResources(); buildStories(); }
+  routeBook();
+  const refresh = () => { if (viewingIdx >= 0) renderDetailResources(allBooks[viewingIdx].isbn); };
+  if (scriptUrl) { loadResources(scriptUrl).then(refresh); loadStories(scriptUrl).then(refresh); } else { buildResources(); buildStories(); }
 }
 
 init();
 
-// ── 도서 상세 모달 ──
+// ── 도서 상세 (게시글 화면) ──
+// 주소(#book-…)로 열기 때문에 뒤로가기·링크 공유가 됩니다.
+function rememberScroll() { history.replaceState({ y: window.scrollY }, ''); }
+
 function openBookDetail(idx) {
+  rememberScroll();
+  location.hash = 'book-' + bookKeys[idx];
+}
+
+function routeBook() {
+  const m = location.hash.match(/^#book-(\w+)$/);
+  const idx = m ? bookKeys.indexOf(m[1]) : -1;
+  if (idx >= 0) {
+    showBookDetail(idx);
+    document.getElementById('all-books').scrollIntoView();
+  } else if (viewingIdx >= 0) {
+    closeBookDetail();
+    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (history.state && history.state.y != null) window.scrollTo(0, history.state.y); // 뒤로가기: 보던 위치로
+    else if (target) target.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', routeBook);
+
+// 외부에 걸 수 있는 이 책의 주소 복사
+async function copyBookLink() {
+  const url = location.origin + location.pathname.replace(/index\.html$/, '') + '#book-' + bookKeys[viewingIdx];
+  const btn = document.getElementById('copyLinkBtn');
+  try {
+    await navigator.clipboard.writeText(url);
+    btn.textContent = '복사되었습니다';
+    setTimeout(() => { btn.textContent = '이 책 링크 복사'; }, 2000);
+  } catch (e) { prompt('아래 주소를 복사해 주세요.', url); }
+}
+
+function showBookDetail(idx) {
   const b = allBooks[idx];
-  if (!b) return;
+  viewingIdx = idx;
 
   // 표지
   const cover = document.getElementById('detailCover');
   function toDriveThumb(url) {
     if (!url) return '';
     var m = url.match(/[?&]id=([^&]+)/);
-    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400';
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w600';
     return url;
   }
   if (b.coverUrl) {
     const imgUrl = toDriveThumb(b.coverUrl);
     cover.style.background = '#f0ede8';
-    cover.innerHTML = `<img src="${imgUrl}" alt="${b.title||''}" style="width:100%;height:100%;object-fit:cover;border-radius:12px 0 0 12px;" onerror="this.style.display='none'">`;
+    cover.innerHTML = `<img src="${imgUrl}" alt="${b.title||''}" onerror="this.style.display='none'">`;
   } else {
     const [c1,c2] = coverColors(b.category);
     cover.style.background = `linear-gradient(140deg,${c1},${c2})`;
@@ -1325,24 +1406,26 @@ function openBookDetail(idx) {
     saleRow.style.display = 'none';
   }
 
-  const badge = document.getElementById('detailBadge');
-  badge.textContent = b.status || '';
-  const badgeMap = { '신간':'badge new', '판매중':'badge sale', '출시예정':'badge soon', '재고문의':'badge oop', '수상작':'badge award' };
-  badge.className = 'detail-badge ' + (badgeMap[b.status] || 'badge');
-  badge.style.display = b.status ? 'inline-block' : 'none';
+  document.getElementById('detailBadge').innerHTML = statusBadge(b);
 
-  // 관리자 버튼
-  const isAdmin = sessionStorage.getItem('geobooks_admin') === '1';
+  // 이전/다음 도서 (목록에 보이는 순서)
+  const pos = currentList.indexOf(b);
+  const link = (label, o) => o ? `<a href="#book-${bookKeys[allBooks.indexOf(o)]}"><span>${label}</span>${escHtml(o.title)}</a>` : '';
+  document.getElementById('detailNav').innerHTML = pos < 0 ? '' :
+    link('▲ 이전 도서', currentList[pos-1]) + link('▼ 다음 도서', currentList[pos+1]);
+
   renderDetailResources(b.isbn);
-  document.getElementById('detailAdminBtn').style.display = isAdmin ? 'block' : 'none';
+  const isAdmin = sessionStorage.getItem('geobooks_admin') === '1';
+  document.getElementById('detailAdminBtn').style.display = isAdmin ? '' : 'none';
 
-  document.getElementById('bookDetailModal').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  document.getElementById('bookListView').hidden = true;
+  document.getElementById('bookView').hidden = false;
 }
 
 function closeBookDetail() {
-  document.getElementById('bookDetailModal').classList.remove('open');
-  document.body.style.overflow = '';
+  viewingIdx = -1;
+  document.getElementById('bookView').hidden = true;
+  document.getElementById('bookListView').hidden = false;
 }
 </script>
 </body>
