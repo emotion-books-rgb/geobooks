@@ -849,7 +849,7 @@ function onSort() { currentSort = document.getElementById('sortSelect').value; c
 
 function dateNum(b) {
   const s = String(b.date||'');
-  const m = s.match(/(\d{4})[년\-](\d{1,2})[월\-](\d{1,2})/);
+  const m = s.match(/(\d{4})\s*[년.\-]\s*(\d{1,2})\s*[월.\-]\s*(\d{1,2})/);
   if (m) return parseInt(m[1])*10000 + parseInt(m[2])*100 + parseInt(m[3]);
   const d = new Date(s);
   if (!isNaN(d.getTime())) return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
