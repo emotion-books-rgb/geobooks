@@ -575,10 +575,10 @@ function doLogout() {
 // ══════════════════════════════════
 //  초기화
 // ══════════════════════════════════
-const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw__vFMU5YHjBHByODwrojl9A0_VPYM30r3gJnZ-EN_LbW9ZnTsLuuoWOP_wE_7jg3C/exec';
+const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxILZG8mRXDi7jAU4R-DNccFt4WkaiVN5ybd49x-8HVgyTGP3M-YO04yRFtoHAyuHQ/exec';
 
 function initAdmin() {
-  const savedUrl = localStorage.getItem('appsScriptUrlOverride') || DEFAULT_SCRIPT_URL;
+  const savedUrl = localStorage.getItem('appsScriptUrlOverride2') || DEFAULT_SCRIPT_URL;
   document.getElementById('appsScriptUrl').value = savedUrl;
 
   const savedKey = localStorage.getItem('kakaoApiKey');
@@ -593,13 +593,13 @@ function initAdmin() {
 function saveScriptUrl() {
   const url = document.getElementById('appsScriptUrl').value.trim();
   if (!url) { alert('Apps Script URL을 입력해주세요.'); return; }
-  localStorage.setItem('appsScriptUrlOverride', url);
+  localStorage.setItem('appsScriptUrlOverride2', url);
   showStatus('✅ URL이 저장되었습니다.', 'info');
 }
 
 function getScriptUrl() {
   return document.getElementById('appsScriptUrl').value.trim()
-      || localStorage.getItem('appsScriptUrlOverride') || DEFAULT_SCRIPT_URL;
+      || localStorage.getItem('appsScriptUrlOverride2') || DEFAULT_SCRIPT_URL;
 }
 
 // ══════════════════════════════════
