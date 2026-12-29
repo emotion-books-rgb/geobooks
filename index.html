@@ -156,11 +156,13 @@ nav {
 .btn-buy-xs { display: inline-block; background: #3a7d44; color: #fff; font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 5px; }
 
 /* ── 분야별 탭 ── */
-.tab-bar { display: flex; gap: 0; border-bottom: 2px solid #e8e8e8; margin-bottom: 32px; overflow-x: auto; }
+.tab-bar { display: flex; gap: 0; box-shadow: inset 0 -2px 0 #e8e8e8; margin-bottom: 32px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tab-bar::-webkit-scrollbar { display: none; }
+.res-tools .tab-bar { flex: 1 1 auto; margin-bottom: 0; }
 .tab-btn {
   padding: 12px 20px; font-size: 13px; font-weight: 500; color: #666;
   cursor: pointer; white-space: nowrap; border: none; background: none;
-  font-family: inherit; border-bottom: 2px solid transparent; margin-bottom: -2px;
+  font-family: inherit; border-bottom: 2px solid transparent; margin-bottom: 0; flex-shrink: 0;
 }
 .tab-btn:hover { color: #3a7d44; }
 .tab-btn.active { color: #3a7d44; font-weight: 700; border-bottom-color: #3a7d44; }
