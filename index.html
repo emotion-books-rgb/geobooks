@@ -104,8 +104,22 @@ nav {
 .new-banner-link { color: rgba(255,255,255,0.8); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
 .new-banner-link:hover { color: #fff; }
 
+/* ── 수학달력 홍보 ── */
+.promo { background: #eef5ee; padding: 56px 80px; }
+.promo-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 48px; }
+.promo-img { flex: 1 1 62%; min-width: 0; display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(30,70,40,.14); }
+.promo-img img { display: block; width: 100%; height: auto; }
+.promo-text { flex: 1 1 38%; min-width: 0; }
+.promo-text h2 { margin: 0 0 14px; font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: -.8px; word-break: keep-all; }
+.promo-text p { margin: 0 0 16px; font-size: 15px; color: #555; line-height: 1.8; word-break: keep-all; }
+.promo-best { display: inline-block; background: #c2410c; color: #fff; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 4px; }
+.promo-rank { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
+.promo-rank small { font-size: 12px; color: #666; }
+.promo-price { font-size: 20px; font-weight: 700; margin-bottom: 22px; }
+.promo-price span { font-size: 13px; font-weight: 400; color: #666; margin-left: 8px; }
+
 /* ── 섹션 공통 ── */
-.section { padding: 80px 80px; }
+.section { padding: 80px 80px; scroll-margin-top: 64px; }
 .section-bg { background: #f8faf8; }
 .section-inner { max-width: 1280px; margin: 0 auto; }
 .section-head { margin-bottom: 40px; }
@@ -117,7 +131,7 @@ nav {
 .view-all:hover { text-decoration: underline; }
 
 /* ── 신간 그리드 ── */
-.new-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.new-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .book-card {
   background: #fff; border-radius: 12px; overflow: hidden;
   box-shadow: 0 2px 10px rgba(0,0,0,0.07);
@@ -289,7 +303,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 
 /* ── 반응형 ── */
 @media (max-width: 1100px) {
-  .new-grid { grid-template-columns: repeat(4, 1fr); }
   .publish-cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
@@ -297,8 +310,10 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .hero { padding: 48px 24px; } .hero h1 { font-size: 30px; }
   .hero-stats { display: none; }
   .section { padding: 56px 24px; }
+  .promo { padding: 48px 24px; } .promo-inner { flex-direction: column; align-items: stretch; gap: 26px; }
+  .promo-img, .promo-text { flex: none; }
   .new-banner { padding: 12px 24px; }
-  .new-grid { grid-template-columns: repeat(3, 1fr); }
+  .new-grid { gap: 14px; }
   footer { padding: 40px 24px; }
 }
 @media (min-width: 601px) and (max-width: 860px) {
@@ -315,6 +330,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .dropdown { top: 100%; }
   .hero { padding: 36px 16px; } .hero h1 { font-size: 24px; }
   .section { padding: 44px 16px; }
+  .promo { padding: 32px 16px 40px; } .promo-text h2 { font-size: 22px; }
   .new-grid { grid-template-columns: repeat(2, 1fr); }
   .publish-cards { grid-template-columns: 1fr; }
   .res-tools .search-box { width: 100%; }
@@ -331,6 +347,11 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   footer { padding: 36px 16px 24px; }
   .search-box { width: 100%; }
 }
+
+/* ── 화면 전환: 메인 / 도서 목록 ── */
+#all-books { display: none; }
+body.books-mode #all-books { display: block; min-height: 70vh; padding-top: 56px; }
+body.books-mode .home-only { display: none; }
 
 /* ── 도서 게시판 (목록) ── */
 .board { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-top: 2px solid #1a1a1a; font-size: 14px; }
@@ -431,7 +452,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </nav>
 
 <!-- ── 히어로 ── -->
-<div class="hero">
+<div class="hero home-only">
   <div class="hero-inner">
     <div class="hero-text">
       <div class="hero-badge">GEO BOOKS</div>
@@ -464,16 +485,34 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </div>
 
 <!-- ── 신간 티커 배너 ── -->
-<div class="new-banner">
+<div class="new-banner home-only">
   <span class="new-banner-tag">NEW</span>
   <div class="new-ticker">
     <div class="new-ticker-inner" id="tickerInner"></div>
   </div>
-  <a href="#new-books" class="new-banner-link">신간 전체 보기 →</a>
+  <a href="#all-books" onclick="showAllNew();return false;" class="new-banner-link">신간 전체 보기 →</a>
 </div>
 
+<!-- ── 수학달력 홍보 (판매가 끝나면 이 section만 지우면 됩니다) ── -->
+<section class="promo home-only" id="calendar">
+  <div class="promo-inner">
+    <a class="promo-img" href="https://product.kyobobook.co.kr/detail/S000001910986" target="_blank" rel="noopener">
+      <img src="images/math-calendar-2027.jpg" width="1123" height="498" alt="2027년 대한수학회 수학달력, 교보문고 구매 페이지로 이동">
+    </a>
+    <div class="promo-text">
+      <div class="promo-rank"><span class="promo-best">알라딘 달력/기타 주간 베스트 10위</span><small>2026.12.31 기준</small></div>
+      <h2>2027년 대한수학회 수학달력</h2>
+      <p>날마다 수학의 재미와 아름다움을 만나는 달력입니다. 경남대학교 박부성 교수가 디자인했습니다.</p>
+      <div class="promo-price">13,000원<span>312 × 282 mm, 스프링</span></div>
+      <div class="hero-btns">
+        <a class="btn-green" href="https://product.kyobobook.co.kr/detail/S000001910986" target="_blank" rel="noopener">교보문고에서 구매하기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ── 신간 도서 ── -->
-<section class="section" id="new-books">
+<section class="section home-only" id="new-books">
   <div class="section-inner">
     <div class="section-head-row">
       <div class="section-head" style="margin-bottom:0;">
@@ -483,12 +522,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
       <span class="view-all" onclick="showAllNew()">전체 신간 보기 →</span>
     </div>
     <div style="height:32px;"></div>
-    <!-- 분야별 신간 탭 -->
-    <div class="tab-bar" id="newTabBar"></div>
     <div class="new-grid" id="newGrid"></div>
-    <div id="newMore" style="text-align:center;margin-top:28px;display:none;">
-      <button onclick="showAllNew()" style="padding:10px 32px;border:1.5px solid #3a7d44;border-radius:8px;background:#fff;color:#3a7d44;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">신간 전체 보기</button>
-    </div>
   </div>
 </section>
 
@@ -552,7 +586,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </section>
 
 <!-- ── 수학 이야기 ── -->
-<section class="section" id="story">
+<section class="section section-bg home-only" id="story">
   <div class="section-inner">
     <div class="section-head" style="text-align:center;">
       <div class="section-label">MATH STORY</div>
@@ -566,7 +600,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </section>
 
 <!-- ── 출판 신청 ── -->
-<section class="section section-bg" id="publish">
+<section class="section home-only" id="publish">
   <div class="section-inner">
     <div class="section-head" style="text-align:center;">
       <div class="section-label">PUBLISHING</div>
@@ -586,7 +620,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </section>
 
 <!-- ── 자료실 ── -->
-<section class="section" id="resources">
+<section class="section section-bg home-only" id="resources">
   <div class="section-inner">
     <div class="section-head" style="text-align:center;">
       <div class="section-label">RESOURCES</div>
@@ -632,7 +666,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 </section>
 
 <!-- ── 회사 소개 ── -->
-<section class="section section-bg" id="about">
+<section class="section home-only" id="about">
   <div class="section-inner">
     <div class="about-layout">
       <div class="about-text">
@@ -648,7 +682,7 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
         <div class="about-num-card" style="background:#f4f8f4;"><div class="about-num" style="color:#3a7d44;" id="aboutTotal">—</div><div class="about-num-label">전체 도서</div></div>
         <div class="about-num-card" style="background:#f0f4ff;"><div class="about-num" style="color:#3a5aae;" id="aboutCat">—</div><div class="about-num-label">분야</div></div>
         <div class="about-num-card" style="background:#fff8f0;"><div class="about-num" style="color:#c06020;" id="aboutNew">—</div><div class="about-num-label">신간</div></div>
-        <div class="about-num-card" style="background:#fdf4ff;"><div class="about-num" style="color:#8040a0;">2004</div><div class="about-num-label">설립연도</div></div>
+        <div class="about-num-card" style="background:#fdf4ff;"><div class="about-num" style="color:#8040a0;">2016</div><div class="about-num-label">설립연도</div></div>
       </div>
     </div>
   </div>
@@ -736,7 +770,7 @@ function bookCardHTML(b) {
   function toDriveThumb(url) {
     if (!url) return '';
     var m = url.match(/[?&]id=([^&]+)/);
-    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w200';
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400';
     return url;
   }
   const imgUrl = toDriveThumb(b.coverUrl);
@@ -770,22 +804,13 @@ function bookCardHTML(b) {
 }
 
 // ── 신간 섹션 ──
-let currentNewCat = '전체';
+const NEW_SHOW = 4;   // 메인에 보여줄 신간 권수
 function buildNewSection() {
   const newBooks = allBooks.filter(b => b.status === '신간');
-  // 신간 있는 분야만
-  const newCats = ['전체', ...new Set(newBooks.map(b => b.category).filter(Boolean))];
+  document.getElementById('newGrid').innerHTML = [...newBooks]
+    .sort((a,b) => dateNum(b) - dateNum(a)).slice(0, NEW_SHOW).map(bookCardHTML).join('');
 
-  // 탭
-  const tabBar = document.getElementById('newTabBar');
-  tabBar.innerHTML = newCats.map(c => {
-    const cnt = c === '전체' ? newBooks.length : newBooks.filter(b=>b.category===c).length;
-    return `<button class="tab-btn ${c==='전체'?'active':''}" onclick="setNewCat('${c}')">${c} (${cnt})</button>`;
-  }).join('');
-
-  renderNewGrid('전체');
-
-  // 티커: 출판일 최신순 10권 (아래 신간 카드와 동일 기준)
+  // 티커: 출판일 최신순 10권 (아래 신간 카드와 같은 순서)
   const inner = document.getElementById('tickerInner');
   let tickerBooks = [...newBooks].sort((a,b) => dateNum(b) - dateNum(a)).slice(0, 10);
   while (tickerBooks.length && tickerBooks.length < 6) tickerBooks = tickerBooks.concat(tickerBooks); // 권수가 적어도 끊기지 않게
@@ -794,31 +819,17 @@ function buildNewSection() {
   inner.style.animationDuration = Math.max(12, tickerBooks.length * 1.5) + 's'; // 권수가 줄어도 읽기 편한 속도 유지
 }
 
-function setNewCat(cat) {
-  currentNewCat = cat;
-  document.querySelectorAll('#newTabBar .tab-btn').forEach(b => b.classList.toggle('active', b.textContent.startsWith(cat)));
-  renderNewGrid(cat);
-}
-
-function renderNewGrid(cat) {
-  const newBooks = allBooks
-    .filter(b => b.status === '신간' && (cat === '전체' || b.category === cat))
-    .sort((a,b) => dateNum(b) - dateNum(a));
-  const show = newBooks.slice(0, 10);
-  document.getElementById('newGrid').innerHTML = show.map(bookCardHTML).join('');
-  const moreBtn = document.getElementById('newMore');
-  moreBtn.style.display = newBooks.length > 10 ? 'block' : 'none';
-}
-
-function showAllNew() {
-  document.getElementById('all-books').scrollIntoView({ behavior: 'smooth' });
-  setAllTab('전체');
+// 도서 목록 화면 열기 (분야·정렬 지정)
+function openBookList(cat, sort) {
   document.getElementById('searchInput').value = '';
   currentSearch = '';
-  currentSort = 'new-first';
-  document.getElementById('sortSelect').value = 'new-first';
-  applyAll();
+  currentSort = sort || 'default';
+  document.getElementById('sortSelect').value = currentSort;
+  setAllTab(cat);
+  if (location.hash !== '#all-books') { rememberScroll(); location.hash = 'all-books'; }
+  else { setBooksMode(true); window.scrollTo(0, 0); }
 }
+function showAllNew() { openBookList('전체', 'new-first'); }
 
 // ── 전체 도서 섹션 ──
 let currentAllCat = '전체';
@@ -1189,9 +1200,9 @@ function buildNav() {
   menu.innerHTML = mainLinks.map(item => {
     if (item.dropdown) {
       const catLinks = cats.map(c =>
-        `<a onclick="setAllTab('${c}');document.getElementById('all-books').scrollIntoView({behavior:'smooth'})">${c}<span class="dropdown-count">${catCounts[c]||0}</span></a>`
+        `<a onclick="openBookList('${c}')">${c}<span class="dropdown-count">${catCounts[c]||0}</span></a>`
       ).join('');
-      return `<div class="nav-item">분야별 도서 ▾<div class="dropdown">${catLinks}</div></div>`;
+      return `<div class="nav-item">분야별 도서 ▾<div class="dropdown"><a onclick="openBookList('전체')">전체 도서<span class="dropdown-count">${allBooks.length}</span></a>${catLinks}</div></div>`;
     }
     return `<a class="nav-item" href="${item.href}">${item.label}</a>`;
   }).join('');
@@ -1257,9 +1268,9 @@ async function loadBooksFromSheet(scriptUrl) {
 
 // ── 초기화 ──
 async function init() {
+  setBooksMode(isBooksHash()); // 도서 목록·상세 주소로 들어오면 처음부터 목록 화면
   if (location.hash.startsWith('#book-')) { // 외부 링크로 들어온 경우: 도서 자리로 먼저 이동
     document.getElementById('allGrid').innerHTML = '<tr><td colspan="7" class="board-empty">도서 정보를 불러오는 중입니다…</td></tr>';
-    document.getElementById('all-books').scrollIntoView();
   }
   const scriptUrl = getAppsScriptUrl();
   if (!scriptUrl) {
@@ -1325,18 +1336,27 @@ function openBookDetail(idx) {
   location.hash = 'book-' + bookKeys[idx];
 }
 
+// 화면 전환: #all-books, #book-… 이면 도서 화면, 그 외는 메인
+function isBooksHash() { return /^#(all-books$|book-)/.test(location.hash); }
+function setBooksMode(on) { document.body.classList.toggle('books-mode', on); }
+
 function routeBook() {
+  const wasBooks = document.body.classList.contains('books-mode');
+  const on = isBooksHash();
   const m = location.hash.match(/^#book-(\w+)$/);
   const idx = m ? bookKeys.indexOf(m[1]) : -1;
+  setBooksMode(on);
   if (idx >= 0) {
     showBookDetail(idx);
-    document.getElementById('all-books').scrollIntoView();
-  } else if (viewingIdx >= 0) {
-    closeBookDetail();
-    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-    if (history.state && history.state.y != null) window.scrollTo(0, history.state.y); // 뒤로가기: 보던 위치로
-    else if (target) target.scrollIntoView();
+    window.scrollTo(0, 0);
+    return;
   }
+  if (viewingIdx >= 0) closeBookDetail();
+  if (!on && !wasBooks) return; // 메인 안에서의 이동은 브라우저에 맡김
+  const target = !on && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (history.state && history.state.y != null) window.scrollTo(0, history.state.y); // 뒤로가기: 보던 위치로
+  else if (target) target.scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', routeBook);
 
