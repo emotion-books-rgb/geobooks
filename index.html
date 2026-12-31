@@ -353,6 +353,17 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 body.books-mode #all-books { display: block; min-height: 70vh; padding-top: 56px; }
 body.books-mode .home-only { display: none; }
 
+/* ── 도서 표지 목록 ── */
+.cover-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px 20px; }
+.cover-grid .board-empty { grid-column: 1 / -1; padding: 60px 8px; text-align: center; font-size: 14px; color: #999; }
+.cover-grid[hidden], .board[hidden] { display: none; }
+.view-toggle { display: flex; border: 1.5px solid #ddd; border-radius: 20px; overflow: hidden; background: #fff; }
+.view-toggle button { padding: 8px 16px; border: 0; background: none; font-family: inherit; font-size: 13px; color: #666; cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: #3a7d44; color: #fff; font-weight: 600; }
+@media (max-width: 1000px) { .cover-grid { grid-template-columns: repeat(4, 1fr); gap: 18px 14px; } }
+@media (max-width: 760px) { .cover-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .cover-grid { grid-template-columns: repeat(2, 1fr); } }
+
 /* ── 도서 게시판 (목록) ── */
 .board { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-top: 2px solid #1a1a1a; font-size: 14px; }
 .board th { padding: 13px 8px; font-size: 13px; font-weight: 600; color: #444; background: #f4f6f4; border-bottom: 1px solid #ddd; }
@@ -531,8 +542,8 @@ body.books-mode .home-only { display: none; }
   <div class="section-inner">
     <div class="section-head-row" style="margin-bottom:24px;">
       <div>
-        <div class="section-label">ALL BOOKS</div>
-        <h2 class="section-title" style="margin:0;">전체 도서</h2>
+        <div class="section-label">BOOKS</div>
+        <h2 class="section-title" id="listTitle" style="margin:0;">전체 도서</h2>
       </div>
     </div>
     <div id="bookListView">
@@ -548,8 +559,13 @@ body.books-mode .home-only { display: none; }
         <option value="new-first">신간 먼저</option>
       </select>
       <span class="result-count" id="resultCount"></span>
+      <div class="view-toggle" role="group" aria-label="보기 방식">
+        <button id="viewCover" onclick="setListStyle('cover')">표지</button>
+        <button id="viewBoard" onclick="setListStyle('board')">목록</button>
+      </div>
     </div>
-    <table class="board">
+    <div class="cover-grid" id="coverGrid"></div>
+    <table class="board" id="boardTable" hidden>
       <colgroup><col class="c-num"><col class="c-cat"><col><col class="c-author"><col class="c-date"><col class="c-price"><col class="c-state"></colgroup>
       <thead><tr><th class="c-num">번호</th><th class="c-cat">분야</th><th>도서명</th><th class="c-author">저자</th><th class="c-date">출판일</th><th class="c-price">정가</th><th class="c-state">상태</th></tr></thead>
       <tbody id="allGrid"></tbody>
@@ -776,7 +792,7 @@ function bookCardHTML(b) {
   const imgUrl = toDriveThumb(b.coverUrl);
   const coverHTML = b.coverUrl
     ? `<div class="book-cover" style="background:#f0ede8;">
-        <img class="book-cover-img" src="${imgUrl}" alt="${b.title}"
+        <img class="book-cover-img" src="${imgUrl}" alt="${b.title}" loading="lazy"
           onerror="this.style.display='none'">
        </div>`
     : `<div class="book-cover" style="background:linear-gradient(140deg,${b.coverColor||c1},${b.coverSubColor||c2});">
@@ -877,6 +893,15 @@ function shortDate(b) {
   return b.year || '-';
 }
 
+// 보기 방식: 표지(기본) / 목록
+let listStyle = 'cover';
+try { if (localStorage.getItem('bookListStyle') === 'board') listStyle = 'board'; } catch (e) {}
+function setListStyle(v) {
+  listStyle = v;
+  try { localStorage.setItem('bookListStyle', v); } catch (e) {}
+  applyAll();
+}
+
 // 게시판 한 줄
 function boardRowHTML(b, no) {
   const idx = allBooks.indexOf(b);
@@ -911,7 +936,17 @@ function applyAll() {
   currentList = list;
   document.getElementById('resultCount').textContent = `${list.length}권`;
   const start = (currentPage-1)*PAGE;
-  document.getElementById('allGrid').innerHTML = list.slice(start, start+PAGE).map((b,i) => boardRowHTML(b, list.length-start-i)).join('') || '<tr><td colspan="7" class="board-empty">검색 결과가 없습니다.</td></tr>';
+  const rows = list.slice(start, start+PAGE);
+  const cover = listStyle === 'cover';
+  document.getElementById('listTitle').textContent = currentAllCat === '전체' ? '전체 도서' : currentAllCat;
+  document.getElementById('viewCover').setAttribute('aria-pressed', cover);
+  document.getElementById('viewBoard').setAttribute('aria-pressed', !cover);
+  document.getElementById('coverGrid').hidden = !cover;
+  document.getElementById('boardTable').hidden = cover;
+  document.getElementById('coverGrid').innerHTML = !cover ? '' :
+    rows.map(bookCardHTML).join('') || '<div class="board-empty">검색 결과가 없습니다.</div>';
+  document.getElementById('allGrid').innerHTML = cover ? '' :
+    rows.map((b,i) => boardRowHTML(b, list.length-start-i)).join('') || '<tr><td colspan="7" class="board-empty">검색 결과가 없습니다.</td></tr>';
   renderPagination(list.length);
 }
 
@@ -1202,7 +1237,7 @@ function buildNav() {
       const catLinks = cats.map(c =>
         `<a onclick="openBookList('${c}')">${c}<span class="dropdown-count">${catCounts[c]||0}</span></a>`
       ).join('');
-      return `<div class="nav-item">분야별 도서 ▾<div class="dropdown"><a onclick="openBookList('전체')">전체 도서<span class="dropdown-count">${allBooks.length}</span></a>${catLinks}</div></div>`;
+      return `<div class="nav-item" onclick="if(!event.target.closest('.dropdown'))openBookList('전체')">분야별 도서 ▾<div class="dropdown"><a onclick="openBookList('전체')">전체 도서<span class="dropdown-count">${allBooks.length}</span></a>${catLinks}</div></div>`;
     }
     return `<a class="nav-item" href="${item.href}">${item.label}</a>`;
   }).join('');
@@ -1269,9 +1304,7 @@ async function loadBooksFromSheet(scriptUrl) {
 // ── 초기화 ──
 async function init() {
   setBooksMode(isBooksHash()); // 도서 목록·상세 주소로 들어오면 처음부터 목록 화면
-  if (location.hash.startsWith('#book-')) { // 외부 링크로 들어온 경우: 도서 자리로 먼저 이동
-    document.getElementById('allGrid').innerHTML = '<tr><td colspan="7" class="board-empty">도서 정보를 불러오는 중입니다…</td></tr>';
-  }
+  document.getElementById('coverGrid').innerHTML = '<div class="board-empty">도서 정보를 불러오는 중입니다…</div>';
   const scriptUrl = getAppsScriptUrl();
   if (!scriptUrl) {
     // Apps Script URL 없으면 books.json 폴백 + 배너 표시
