@@ -820,7 +820,7 @@ function bookCardHTML(b) {
 }
 
 // ── 신간 섹션 ──
-const NEW_SHOW = 4;   // 메인에 보여줄 신간 권수
+const NEW_SHOW = 8;   // 메인에 보여줄 신간 권수
 function buildNewSection() {
   const newBooks = allBooks.filter(b => b.status === '신간');
   document.getElementById('newGrid').innerHTML = [...newBooks]
