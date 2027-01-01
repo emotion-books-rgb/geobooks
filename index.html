@@ -631,6 +631,7 @@ body.books-mode .home-only { display: none; }
           <div class="detail-row" id="detailSpecRow" style="display:none;"><span class="detail-label">쪽수·판형</span><span id="detailSpec"></span></div>
           <div class="detail-row"><span class="detail-label">상태</span><span id="detailBadge"></span></div>
           <div class="detail-row" id="detailSaleRow" style="display:none;"><span class="detail-label">구매</span><a id="detailSaleUrl" href="#" target="_blank" rel="noopener">구매 링크 →</a></div>
+          <div class="detail-row" id="detailFilesRow" style="display:none;"><span class="detail-label">자료실</span><div class="detail-res-list" id="detailFiles"></div></div>
           <div class="detail-row" id="detailRes" style="display:none;"></div>
         </div>
       </div>
@@ -1128,6 +1129,16 @@ async function loadBookDetails(scriptUrl) {
     (data.details || []).forEach(d => { bookDetails[detailKey(d)] = d; });
   } catch (e) { console.warn('도서 상세보기 로드 실패:', e); }
 }
+// '상세_홍보링크' 칸: 홍보 링크 한 줄 + 자료실 링크("자료|이름|주소") 여러 줄
+function parseDetailLinks(v) {
+  const out = { promo: '', files: [] };
+  String(v||'').split('\n').map(s => s.trim()).filter(Boolean).forEach(s => {
+    const m = s.match(/^자료\|([^|]*)\|(https?:\/\/\S+)$/i);
+    if (m) out.files.push({ name: m[1].trim(), url: m[2] });
+    else if (!out.promo) out.promo = s;
+  });
+  return out;
+}
 function renderBookDetail(b) {
   const d = bookDetails[detailKey(b)] || {};
   const tag = document.getElementById('detailTagline');
@@ -1135,10 +1146,14 @@ function renderBookDetail(b) {
   tag.hidden = !d.tagline;
   document.getElementById('detailSpec').textContent = d.spec || '';
   document.getElementById('detailSpecRow').style.display = d.spec ? 'flex' : 'none';
+  const links = parseDetailLinks(d.promoUrl);
+  document.getElementById('detailFilesRow').style.display = links.files.length ? 'flex' : 'none';
+  document.getElementById('detailFiles').innerHTML = links.files.map((f, i) =>
+    `<a href="${escHtml(f.url)}" target="_blank" rel="noopener">📎 ${escHtml(f.name || '자료 ' + (i + 1))}</a>`).join('');
   const sec = (title, html) => html ? `<section><h4>${title}</h4>${html}</section>` : '';
   const text = v => String(v||'').trim() ? `<p>${escHtml(String(v).trim())}</p>` : '';
   const points = String(d.points||'').split('\n').map(s => s.replace(/^\s*[-•·*]\s*/, '').trim()).filter(Boolean);
-  const y = youtubeId(d.promoUrl), link = /^https?:\/\//i.test(d.promoUrl||'') ? d.promoUrl : '';
+  const y = youtubeId(links.promo), link = /^https?:\/\//i.test(links.promo) ? links.promo : '';
   const media = y ? `<div class="story-embed"><iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${escHtml(b.title)} 소개 영상" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : link ? `<a class="btn-outline-green" href="${escHtml(link)}" target="_blank" rel="noopener">자료 보기</a>` : '';
   const html = sec('이 책의 특징', points.length ? '<ul>' + points.map(p => `<li>${escHtml(p)}</li>`).join('') + '</ul>' : '')

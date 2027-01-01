@@ -472,6 +472,17 @@
         <label for="d-authorBio">저자 소개</label>
         <textarea id="d-authorBio" rows="4" placeholder="저자 약력"></textarea>
       </div>
+      <h4>도서 자료실</h4>
+      <div class="form-row">
+        <label for="d-fileName1">자료실 링크 1</label>
+        <input type="text" id="d-fileName1" placeholder="자료 이름 (예: 학생용 활동지)" style="margin-bottom:8px;">
+        <input type="text" id="d-fileUrl1" aria-label="자료실 링크 1 주소" placeholder="https://... 구글 드라이브 등 자료 주소">
+      </div>
+      <div class="form-row">
+        <label for="d-fileName2">자료실 링크 2</label>
+        <input type="text" id="d-fileName2" placeholder="자료 이름 (예: 학생용 활동지)" style="margin-bottom:8px;">
+        <input type="text" id="d-fileUrl2" aria-label="자료실 링크 2 주소" placeholder="https://... 구글 드라이브 등 자료 주소">
+      </div>
       <h4>홍보</h4>
       <div class="form-row">
         <label for="d-points">이 책의 특징 (홍보 포인트)</label>
@@ -621,6 +632,16 @@ async function loadBookDetails() {
   } catch (e) { console.warn('상세보기 로드 실패:', e); detailState = 'error'; }
   fillDetail();
 }
+// '상세_홍보링크' 칸: 홍보 링크 한 줄 + 자료실 링크("자료|이름|주소") 여러 줄
+function parseDetailLinks(v) {
+  const out = { promo: '', files: [] };
+  String(v||'').split('\n').map(s => s.trim()).filter(Boolean).forEach(s => {
+    const m = s.match(/^자료\|([^|]*)\|(https?:\/\/\S+)$/i);
+    if (m) out.files.push({ name: m[1].trim(), url: m[2] });
+    else if (!out.promo) out.promo = s;
+  });
+  return out;
+}
 function updateDetailBox() {
   document.getElementById('detailBox').disabled = detailState !== 'ready';
   document.getElementById('detailNote').textContent = detailState === 'loading' ? '상세보기를 불러오는 중입니다.'
@@ -629,11 +650,23 @@ function updateDetailBox() {
 function fillDetail() {
   const d = (detailBook && bookDetails[detailKey(detailBook.num, detailBook.title)]) || {};
   DETAIL_FIELDS.forEach(k => { document.getElementById('d-' + k).value = d[k] || ''; });
+  const links = parseDetailLinks(d.promoUrl);
+  document.getElementById('d-promoUrl').value = links.promo;
+  [1, 2].forEach(n => {
+    const f = links.files[n - 1] || { name: '', url: '' };
+    document.getElementById('d-fileName' + n).value = f.name;
+    document.getElementById('d-fileUrl' + n).value = f.url;
+  });
   updateDetailBox();
 }
 function readDetail() {
   const d = {};
   DETAIL_FIELDS.forEach(k => { d[k] = document.getElementById('d-' + k).value.trim(); });
+  const files = [1, 2].map(n => {
+    const url = document.getElementById('d-fileUrl' + n).value.trim();
+    return url ? `자료|${document.getElementById('d-fileName' + n).value.replace(/\|/g, '/').trim()}|${url}` : '';
+  });
+  d.promoUrl = [d.promoUrl, ...files].filter(Boolean).join('\n');
   return d;
 }
 async function saveBookDetail(num, title, detail) {
@@ -953,6 +986,15 @@ function onIsbnInput() {
 async function saveBook() {
   const title = document.getElementById('f-title').value.trim();
   if (!title) { alert('도서명을 입력해주세요.'); return; }
+  for (const n of [1, 2]) {
+    const fu = document.getElementById('d-fileUrl' + n), name = document.getElementById('d-fileName' + n).value.trim();
+    const u = fu.value.trim();
+    if ((name && !u) || (u && !/^https?:\/\/\S+$/i.test(u))) {
+      alert(`자료실 링크 ${n}의 주소를 https://로 시작하는 전체 주소로 입력해주세요.`);
+      fu.focus();
+      return;
+    }
+  }
 
   const url = getScriptUrl();
   if (!url) { alert('Apps Script URL을 먼저 설정해주세요.'); return; }
