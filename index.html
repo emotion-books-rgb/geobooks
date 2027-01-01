@@ -276,6 +276,9 @@ nav {
 .teacher-box { max-width: 880px; margin: 40px auto 0; background: #fff; border: 1px solid #e0e8e0; border-radius: 14px; padding: 28px 28px 24px; }
 .teacher-box h3 { margin: 0 0 6px; font-size: 18px; }
 .teacher-box > p { margin: 0 0 18px; font-size: 13px; color: #777; line-height: 1.7; }
+.teacher-box > .t-now { padding: 12px 16px; background: #f4f8f4; border-radius: 8px; font-size: 14px; color: #333; word-break: keep-all; }
+.t-now strong { color: #3a7d44; margin-right: 6px; }
+.t-now a:hover { color: #3a7d44; text-decoration: underline; }
 .t-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
 .t-tabs button { padding: 8px 18px; border: 1.5px solid #ddd; border-radius: 20px; background: #fff; font-size: 13px; font-weight: 600; color: #666; cursor: pointer; font-family: inherit; }
 .t-tabs button.active { background: #3a7d44; border-color: #3a7d44; color: #fff; }
@@ -702,6 +705,8 @@ body.res-mode #resources { display: block; min-height: 70vh; padding-top: 56px; 
     <div class="teacher-box" id="teacherBox">
       <h3>🔒 교사용 자료</h3>
       <p>교사 인증을 받으신 선생님께 제공하는 자료입니다. 처음이시면 「인증 신청」에서 신청하고 비밀번호를 정해주세요. 확인 후 승인되면 이메일과 비밀번호로 로그인하실 수 있습니다.</p>
+      <!-- 교사용 자료가 추가되면 아래 책 제목을 함께 적어 주세요 -->
+      <p class="t-now"><strong>현재 제공 자료</strong> <a href="#book-n289">『배송비 아끼려다 형광펜을 샀다』(선민지)</a></p>
       <div id="teacherGate">
         <div class="t-tabs">
           <button class="active" id="tTabLogin" onclick="showTeacherTab('login')">로그인</button>
