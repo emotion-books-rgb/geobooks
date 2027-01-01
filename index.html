@@ -238,6 +238,7 @@ nav {
 .res-type { flex: 0 0 auto; min-width: 52px; text-align: center; font-size: 11px; font-weight: 700; color: #3a7d44; background: #e8f4e8; border-radius: 10px; padding: 3px 10px; }
 .res-main { flex: 1; min-width: 0; }
 .res-title { font-size: 15px; font-weight: 600; color: #1a1a1a; margin: 0 0 3px; word-break: keep-all; }
+.res-lock { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 8px; background: #fff0e0; color: #a84f12; font-size: 11px; font-weight: 700; vertical-align: 1px; }
 .res-desc { font-size: 12px; color: #777; margin: 0; line-height: 1.6; }
 .res-date { flex: 0 0 auto; font-size: 12px; color: #999; }
 .res-down { flex: 0 0 auto; padding: 7px 16px; border: 1.5px solid #3a7d44; border-radius: 20px; font-size: 12px; font-weight: 600; color: #3a7d44; background: #fff; }
@@ -1075,6 +1076,10 @@ async function loadResources(scriptUrl) {
     const res = await fetch(scriptUrl + '?action=getResources&t=' + Date.now());
     const json = await res.json();
     allResources = json.resources || [];
+    try { // 교사용 자료: 제목만 받아서 잠금 표시 (링크는 로그인해야 서버에서 내려옴)
+      const t = await (await fetch(scriptUrl + '?action=getTeacherTitles&t=' + Date.now())).json();
+      allResources = allResources.concat((t.materials || []).map(r => Object.assign({}, r, { teacher: true })));
+    } catch (e) { console.warn('교사용 자료 제목 로드 실패:', e); }
   } catch (e) {
     console.warn('자료실 로드 실패:', e);
     allResources = [];
@@ -1093,6 +1098,23 @@ function buildResources() {
   renderResources();
 }
 
+// 로그인한 선생님이 받은 자료 중 같은 항목의 링크 (로그인 전에는 없음)
+let teacherMaterials = [];
+function teacherUrl(r) {
+  const m = teacherMaterials.find(x => x.num != null && r.num != null ? String(x.num) === String(r.num) : x.title === r.title && x.category === r.category);
+  return m ? m.url : '';
+}
+function goTeacherLogin() {
+  if (teacherMaterials.length) teacherLogout();
+  showTeacherTab('login');
+  document.getElementById('teacherBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('tlEmail').focus({ preventScroll: true });
+}
+function resButton(r) {
+  const url = r.teacher ? teacherUrl(r) : r.url;
+  return url ? `<a class="res-down" href="${escHtml(safeUrl(url))}" target="_blank" rel="noopener">열기</a>`
+    : '<button type="button" class="res-down" style="cursor:pointer;font-family:inherit;" onclick="goTeacherLogin()">🔒 로그인 후 열기</button>';
+}
 function renderResources() {
   const el = document.getElementById('resList');
   const q = resQuery.trim().toLowerCase();
@@ -1110,11 +1132,11 @@ function renderResources() {
       <div class="res-item">
         <span class="res-type">${escHtml(r.category)}</span>
         <div class="res-main">
-          <p class="res-title">${escHtml(r.title)}</p>
+          <p class="res-title">${escHtml(r.title)}${r.teacher ? ' <span class="res-lock">교사용</span>' : ''}</p>
           ${r.desc ? `<p class="res-desc">${escHtml(r.desc)}</p>` : ''}
         </div>
         <span class="res-date">${escHtml(r.date)}</span>
-        <a class="res-down" href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">열기</a>
+        ${resButton(r)}
       </div>`).join('');
   }
   const pg = document.getElementById('resPager');
@@ -1350,7 +1372,9 @@ async function teacherLogin(ev) {
   try {
     const r = await teacherCall('teacherLogin', { email: document.getElementById('tlEmail').value, pw: document.getElementById('tlPw').value });
     document.getElementById('tLogin').reset(); tMsg('');
-    renderTeacherMaterials(r.name, r.materials || []);
+    teacherMaterials = r.materials || [];
+    renderTeacherMaterials(r.name, teacherMaterials);
+    renderResources();
   } catch (e) { tMsg(e.message, 'err'); }
   btn.disabled = false; return false;
 }
@@ -1369,6 +1393,7 @@ function renderTeacherMaterials(name, list) {
   box.innerHTML = `<span class="t-logout" onclick="teacherLogout()">로그아웃</span><p style="margin:0 0 4px;font-size:14px;"><strong>${escHtml(name)}</strong> 선생님, 환영합니다.</p>` + body;
 }
 function teacherLogout() {
+  teacherMaterials = []; renderResources();
   document.getElementById('teacherList').style.display = 'none'; document.getElementById('teacherList').innerHTML = '';
   document.getElementById('teacherGate').style.display = 'block'; showTeacherTab('login');
 }
