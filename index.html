@@ -372,7 +372,9 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
 /* ── 화면 전환: 메인 / 도서 목록 ── */
 #all-books { display: none; }
 body.books-mode #all-books { display: block; min-height: 70vh; padding-top: 56px; }
-body.books-mode .home-only { display: none; }
+body.books-mode .home-only, body.res-mode .home-only { display: none; }
+#resources { display: none; }
+body.res-mode #resources { display: block; min-height: 70vh; padding-top: 56px; }
 
 /* ── 도서 표지 목록 ── */
 .cover-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px 20px; }
@@ -682,7 +684,7 @@ body.books-mode .home-only { display: none; }
 </section>
 
 <!-- ── 자료실 ── -->
-<section class="section section-bg home-only" id="resources">
+<section class="section section-bg" id="resources">
   <div class="section-inner">
     <div class="section-head" style="text-align:center;">
       <div class="section-label">RESOURCES</div>
@@ -728,7 +730,7 @@ body.books-mode .home-only { display: none; }
 </section>
 
 <!-- ── 회사 소개 ── -->
-<section class="section home-only" id="about">
+<section class="section section-bg home-only" id="about">
   <div class="section-inner">
     <div class="about-layout">
       <div class="about-text">
@@ -774,6 +776,7 @@ body.books-mode .home-only { display: none; }
         <a href="#new-books">신간 도서</a>
         <a href="#all-books">전체 도서</a>
         <a href="#publish">출판신청</a>
+        <a href="#resources" onclick="rememberScroll()">자료실</a>
         <a href="#about">회사안내</a>
         <a href="admin.html">관리자</a>
       </div>
@@ -787,6 +790,7 @@ body.books-mode .home-only { display: none; }
 
 <script>
 // ── 데이터 ──
+const HOME_TITLE = document.title;
 let allBooks = [];
 let bookKeys = [];       // 도서별 주소 키 (allBooks와 같은 순서)
 let viewingIdx = -1;     // 상세를 보고 있는 도서 (-1이면 목록)
@@ -1382,7 +1386,7 @@ function buildNav() {
       ).join('');
       return `<div class="nav-item" onclick="if(!event.target.closest('.dropdown'))openBookList('전체')">분야별 도서 ▾<div class="dropdown"><a onclick="openBookList('전체')">전체 도서<span class="dropdown-count">${allBooks.length}</span></a>${catLinks}</div></div>`;
     }
-    return `<a class="nav-item" href="${item.href}">${item.label}</a>`;
+    return `<a class="nav-item" href="${item.href}" onclick="rememberScroll()">${item.label}</a>`;
   }).join('');
 }
 
@@ -1514,13 +1518,18 @@ function openBookDetail(idx) {
   location.hash = 'book-' + bookKeys[idx];
 }
 
-// 화면 전환: #all-books, #book-… 이면 도서 화면, 그 외는 메인
+// 화면 전환: #all-books, #book-… 이면 도서 화면, #resources 이면 자료실 화면, 그 외는 메인
 function isBooksHash() { return /^#(all-books$|book-)/.test(location.hash); }
-function setBooksMode(on) { document.body.classList.toggle('books-mode', on); }
+function setBooksMode(on) {
+  const res = location.hash === '#resources';
+  document.body.classList.toggle('books-mode', on && !res);
+  document.body.classList.toggle('res-mode', res);
+  document.title = res ? '자료실 — 지오북스' : HOME_TITLE;
+}
 
 function routeBook() {
-  const wasBooks = document.body.classList.contains('books-mode');
-  const on = isBooksHash();
+  const wasBooks = document.body.matches('.books-mode, .res-mode'); // 메인이 아닌 화면에서 왔는지
+  const on = isBooksHash() || location.hash === '#resources';
   const m = location.hash.match(/^#book-(\w+)$/);
   let idx = m ? bookKeys.indexOf(m[1]) : -1;
   // ISBN이 정해지기 전에 공유한 번호 주소(#book-n289)도 계속 열리게
