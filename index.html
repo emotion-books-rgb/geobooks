@@ -1488,7 +1488,9 @@ function routeBook() {
   const wasBooks = document.body.classList.contains('books-mode');
   const on = isBooksHash();
   const m = location.hash.match(/^#book-(\w+)$/);
-  const idx = m ? bookKeys.indexOf(m[1]) : -1;
+  let idx = m ? bookKeys.indexOf(m[1]) : -1;
+  // ISBN이 정해지기 전에 공유한 번호 주소(#book-n289)도 계속 열리게
+  if (m && idx < 0 && /^n\d+$/.test(m[1])) idx = allBooks.findIndex(b => 'n' + b.num === m[1]);
   setBooksMode(on);
   if (idx >= 0) {
     showBookDetail(idx);
