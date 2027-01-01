@@ -162,6 +162,18 @@
   }
   .form-row input:focus, .form-row select:focus { border-color: #3a7d44; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .detail-box { border: none; border-top: 1px solid #e5e5e5; margin: 28px 0 0; padding: 24px 0 0; min-width: 0; }
+  .detail-box h3 { font-size: 17px; margin-bottom: 14px; }
+  .detail-box h3 span { font-size: 12px; font-weight: 400; color: #777; }
+  .detail-box h4 { font-size: 14px; color: #3a7d44; margin: 22px 0 12px; }
+  .detail-box textarea {
+    width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1.5px solid #e0e0e0; border-radius: 9px;
+    font-size: 14px; font-family: inherit; line-height: 1.7; outline: none; resize: vertical;
+  }
+  .detail-box textarea:focus { border-color: #3a7d44; }
+  .detail-box:disabled .form-row { opacity: 0.5; }
+  .detail-note { font-size: 13px; line-height: 1.6; color: #8a4b00; background: #fff6e5; border-radius: 8px; padding: 10px 14px; }
+  .detail-note:empty { display: none; }
   .modal-footer { display: flex; align-items: center; gap: 12px; justify-content: flex-end; margin-top: 28px; padding-top: 24px; border-top: 1px solid #f0f0f0; }
   .saving-msg { font-size: 13px; color: #3a7d44; display: none; }
   .cover-auto-hint { font-size: 11px; color: #3a7d44; margin-top: 5px; display: none; }
@@ -436,6 +448,45 @@
       </div>
     </div>
 
+    <fieldset class="detail-box" id="detailBox" disabled>
+      <h3>상세보기 <span>(선택사항, 적은 항목만 책 상세 화면에 표시됩니다)</span></h3>
+      <div class="detail-note" id="detailNote"></div>
+      <h4>주요정보</h4>
+      <div class="form-row">
+        <label for="d-tagline">한 줄 소개</label>
+        <input type="text" id="d-tagline" placeholder="예: 교실에서 바로 쓰는 수학 질문 수업 안내서">
+      </div>
+      <div class="form-row">
+        <label for="d-spec">쪽수·판형</label>
+        <input type="text" id="d-spec" placeholder="예: 256쪽, 188 × 257 mm">
+      </div>
+      <div class="form-row">
+        <label for="d-intro">책 소개</label>
+        <textarea id="d-intro" rows="6" placeholder="책의 내용과 대상 독자를 적어 주세요."></textarea>
+      </div>
+      <div class="form-row">
+        <label for="d-toc">목차</label>
+        <textarea id="d-toc" rows="6" placeholder="한 줄에 하나씩 적어 주세요."></textarea>
+      </div>
+      <div class="form-row">
+        <label for="d-authorBio">저자 소개</label>
+        <textarea id="d-authorBio" rows="4" placeholder="저자 약력"></textarea>
+      </div>
+      <h4>홍보</h4>
+      <div class="form-row">
+        <label for="d-points">이 책의 특징 (홍보 포인트)</label>
+        <textarea id="d-points" rows="4" placeholder="한 줄에 하나씩 적으면 목록으로 표시됩니다."></textarea>
+      </div>
+      <div class="form-row">
+        <label for="d-review">추천사</label>
+        <textarea id="d-review" rows="4" placeholder="추천하는 글과 추천인"></textarea>
+      </div>
+      <div class="form-row">
+        <label for="d-promoUrl">홍보 링크</label>
+        <input type="text" id="d-promoUrl" placeholder="https://... 유튜브 영상(바로 재생) 또는 미리보기·카드뉴스 주소">
+      </div>
+    </fieldset>
+
     <div class="modal-footer">
       <button class="btn btn-gray" onclick="closeModal()">취소</button>
       <span class="saving-msg" id="savingMsg">저장 중...</span>
@@ -549,6 +600,50 @@
 'use strict';
 
 let books = [];
+
+// ── 도서 상세보기 (도서 시트의 '상세_' 칸) ──
+const DETAIL_FIELDS = ['tagline','spec','intro','toc','authorBio','points','review','promoUrl'];
+let bookDetails = {};
+let detailState = 'loading';  // loading | ready | error
+const detailKey = (num, title) => String(num) + '|' + String(title||'').replace(/\s+/g,'');
+let detailBook = null;        // 입력 창에 열린 도서 (새 도서면 null)
+
+async function loadBookDetails() {
+  detailState = 'loading';
+  updateDetailBox();
+  try {
+    const res = await fetch(`${getScriptUrl()}?action=getBookDetails&t=${Date.now()}`);
+    const json = await res.json();
+    if (!Array.isArray(json.details)) throw new Error(json.error || '상세보기 코드 없음');
+    bookDetails = {};
+    json.details.forEach(d => { bookDetails[detailKey(d.num, d.title)] = d; });
+    detailState = 'ready';
+  } catch (e) { console.warn('상세보기 로드 실패:', e); detailState = 'error'; }
+  fillDetail();
+}
+function updateDetailBox() {
+  document.getElementById('detailBox').disabled = detailState !== 'ready';
+  document.getElementById('detailNote').textContent = detailState === 'loading' ? '상세보기를 불러오는 중입니다.'
+    : detailState === 'error' ? '상세보기를 불러오지 못했습니다. Apps Script에 상세보기 추가 코드를 넣고 "새 버전"으로 배포했는지 확인한 뒤 새로고침해 주세요. 위의 기본 정보는 지금도 저장할 수 있습니다.' : '';
+}
+function fillDetail() {
+  const d = (detailBook && bookDetails[detailKey(detailBook.num, detailBook.title)]) || {};
+  DETAIL_FIELDS.forEach(k => { document.getElementById('d-' + k).value = d[k] || ''; });
+  updateDetailBox();
+}
+function readDetail() {
+  const d = {};
+  DETAIL_FIELDS.forEach(k => { d[k] = document.getElementById('d-' + k).value.trim(); });
+  return d;
+}
+async function saveBookDetail(num, title, detail) {
+  const old = (detailBook && bookDetails[detailKey(detailBook.num, detailBook.title)]) || {};
+  if (detailState !== 'ready' || DETAIL_FIELDS.every(k => (old[k] || '').trim() === detail[k])) return;
+  const res = await fetch(`${getScriptUrl()}?action=saveBookDetail`, { method: 'POST', body: JSON.stringify({ num, title, detail }) });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || '알 수 없는 오류');
+  bookDetails[detailKey(num, title)] = Object.assign({ num, title }, detail);
+}
 const ADMIN_ID = 'geobooks';
 const ADMIN_PW = 'geo1234';
 
@@ -635,6 +730,7 @@ async function loadBooksFromSheet() {
     if (json.error) throw new Error(json.error);
     books = json.books || [];
     renderTable();
+    if (detailState !== 'ready') loadBookDetails();
     showStatus(`✅ ${books.length}권의 도서를 불러왔습니다.`, 'info');
   } catch (e) {
     showStatus(`❌ 불러오기 실패: ${e.message}`, 'error');
@@ -772,6 +868,8 @@ function onCoverUrlInput() {
 
 function openAddModal() {
   resetForm();
+  detailBook = null;
+  fillDetail();
   document.getElementById('modalTitle').textContent = '도서 추가';
   document.getElementById('bookModal').classList.add('open');
   setTimeout(() => document.getElementById('f-title').focus(), 100);
@@ -781,6 +879,8 @@ function openEditModal(num) {
   const b = books.find(x => String(x.num) === String(num));
   if (!b) return;
   resetForm();
+  detailBook = { num: b.num, title: b.title };
+  fillDetail();
   document.getElementById('modalTitle').textContent = '도서 수정';
   document.getElementById('editNum').value = b.num;
   document.getElementById('f-title').value = b.title || '';
@@ -886,6 +986,16 @@ async function saveBook() {
 
     const isAdded = json.action === 'added';
     const savedNum = json.num || bookData.num;
+
+    // 상세보기 저장 (실패하면 입력 내용이 사라지지 않도록 창을 그대로 둠)
+    try {
+      await saveBookDetail(savedNum, title, readDetail());
+    } catch (e) {
+      document.getElementById('editNum').value = savedNum; // 다시 저장해도 도서가 중복 추가되지 않게
+      document.getElementById('detailNote').textContent = `기본 정보는 저장됐지만 상세보기는 저장하지 못했습니다 (${e.message}). 저장 버튼을 다시 눌러 주세요.`;
+      document.getElementById('detailNote').scrollIntoView({ block: 'center' });
+      return;
+    }
 
     closeModal();
     showStatus(`✅ ${isAdded ? '새 도서가 추가' : '수정이 완료'}되었습니다.`, 'info');
