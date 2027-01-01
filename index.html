@@ -421,6 +421,7 @@ body.books-mode .home-only { display: none; }
 .view-more p { margin: 0; font-size: 15px; color: #444; line-height: 1.85; white-space: pre-line; overflow-wrap: anywhere; word-break: keep-all; }
 .view-more ul { margin: 0; padding: 20px 24px 20px 42px; background: #f4f8f4; border-radius: 10px; font-size: 15px; color: #333; line-height: 1.75; word-break: keep-all; }
 .view-more li + li { margin-top: 6px; }
+.view-more p a, .view-more li a { color: #2e7d32; font-weight: 600; text-decoration: underline; }
 .view-more .story-embed { border-radius: 10px; }
 .view-nav { border-top: 1px solid #ddd; }
 .view-nav a { display: flex; gap: 16px; padding: 13px 20px; font-size: 13px; border-bottom: 1px solid #ebebeb; color: #333; }
@@ -1139,6 +1140,24 @@ function parseDetailLinks(v) {
   });
   return out;
 }
+// 글 속 링크: 주소를 그대로 적거나 [보이는 글자](주소)로 적으면 눌리는 링크가 됨
+function linkText(v) {
+  const a = (url, label) => `<a href="${escHtml(url)}" target="_blank" rel="noopener">${escHtml(label)}</a>`;
+  const re = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'가-힣]+)/gi;
+  let out = '', last = 0, m;
+  const s = String(v || '');
+  while ((m = re.exec(s))) {
+    out += escHtml(s.slice(last, m.index));
+    if (m[1]) out += a(m[2], m[1]);
+    else {
+      let url = m[3].replace(/[.,;:!?\]]+$/, '');          // 문장 끝 부호는 링크에서 제외
+      if (url.endsWith(')') && !url.includes('(')) url = url.slice(0, -1);
+      out += a(url, url) + escHtml(m[3].slice(url.length));
+    }
+    last = m.index + m[0].length;
+  }
+  return out + escHtml(s.slice(last));
+}
 function renderBookDetail(b) {
   const d = bookDetails[detailKey(b)] || {};
   const tag = document.getElementById('detailTagline');
@@ -1151,12 +1170,12 @@ function renderBookDetail(b) {
   document.getElementById('detailFiles').innerHTML = links.files.map((f, i) =>
     `<a href="${escHtml(f.url)}" target="_blank" rel="noopener">📎 ${escHtml(f.name || '자료 ' + (i + 1))}</a>`).join('');
   const sec = (title, html) => html ? `<section><h4>${title}</h4>${html}</section>` : '';
-  const text = v => String(v||'').trim() ? `<p>${escHtml(String(v).trim())}</p>` : '';
+  const text = v => String(v||'').trim() ? `<p>${linkText(String(v).trim())}</p>` : '';
   const points = String(d.points||'').split('\n').map(s => s.replace(/^\s*[-•·*]\s*/, '').trim()).filter(Boolean);
   const y = youtubeId(links.promo), link = /^https?:\/\//i.test(links.promo) ? links.promo : '';
   const media = y ? `<div class="story-embed"><iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${escHtml(b.title)} 소개 영상" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : link ? `<a class="btn-outline-green" href="${escHtml(link)}" target="_blank" rel="noopener">자료 보기</a>` : '';
-  const html = sec('이 책의 특징', points.length ? '<ul>' + points.map(p => `<li>${escHtml(p)}</li>`).join('') + '</ul>' : '')
+  const html = sec('이 책의 특징', points.length ? '<ul>' + points.map(p => `<li>${linkText(p)}</li>`).join('') + '</ul>' : '')
     + sec('책 소개', text(d.intro)) + sec(y ? '소개 영상' : '미리보기·소개 자료', media)
     + sec('추천사', text(d.review)) + sec('목차', text(d.toc)) + sec('저자 소개', text(d.authorBio));
   const box = document.getElementById('detailMore');
