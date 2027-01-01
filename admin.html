@@ -398,8 +398,8 @@
         </div>
       </div>
       <div class="form-row">
-        <label>신간 여부</label>
-        <select id="f-isnew">
+        <label>출간 상태</label>
+        <select id="f-isnew" onchange="onIsNewChange()">
           <option value="">-</option>
           <option value="신간">신간</option>
           <option value="출간예정">출간예정</option>
@@ -414,6 +414,7 @@
       <div class="form-row">
         <label>출판날짜</label>
         <input type="text" id="f-date" placeholder="예: 2024년 09월 15일">
+        <div id="soonHint" style="display:none;margin-top:6px;font-size:12px;color:#777;line-height:1.5;">메인페이지 출간예정 영역에 표시됩니다. "2027년 3월"처럼 월까지만 적거나 "미정"으로 적어도 됩니다. 책이 나오면 상태를 "신간"으로 바꿔 주세요.</div>
       </div>
     </div>
     <div class="form-row">
@@ -746,10 +747,15 @@ function resetForm() {
   document.getElementById('f-category-new').style.display = 'none';
   document.getElementById('f-category-new').value = '';
   document.getElementById('f-isnew').value = '';
+  onIsNewChange();
   document.getElementById('editNum').value = '';
   document.getElementById('coverAutoHint').style.display = 'none';
   document.getElementById('coverPreview').style.display = 'none';
   document.getElementById('coverPreviewImg').src = '';
+}
+
+function onIsNewChange() {
+  document.getElementById('soonHint').style.display = document.getElementById('f-isnew').value === '출간예정' ? 'block' : 'none';
 }
 
 function onCoverUrlInput() {
@@ -783,6 +789,7 @@ function openEditModal(num) {
   document.getElementById('f-date').value = b.date ? formatDate(b.date) : '';
   document.getElementById('f-isbn').value = b.isbn || '';
   document.getElementById('f-isnew').value = b.isNew || '';
+  onIsNewChange();
   document.getElementById('f-saleUrl').value = b.saleUrl || '';
   document.getElementById('f-coverUrl').value = b.coverUrl || '';
   if (b.coverUrl) {

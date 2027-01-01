@@ -169,6 +169,22 @@ nav {
 .badge-oop { background: #f4e8ff; color: #6a3aae; }
 .btn-buy-xs { display: inline-block; background: #3a7d44; color: #fff; font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 5px; }
 
+/* ── 출간예정 ── */
+.soon { margin-top: 48px; padding: 28px 32px; background: #f4f8f4; border-radius: 12px; display: flex; align-items: center; gap: 24px 48px; }
+.soon[hidden] { display: none; }
+.soon-head { flex: 0 0 170px; }
+.soon-head h3 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -.4px; }
+.soon-head p { margin: 0; font-size: 13px; color: #666; line-height: 1.6; word-break: keep-all; }
+.soon-list { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.soon-item { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.soon-cover { flex: 0 0 72px; aspect-ratio: 188 / 257; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 1px 2px 6px rgba(0,0,0,.15); color: #fff; font-size: 10px; font-weight: 700; line-height: 1.35; text-align: center; word-break: keep-all; }
+.soon-cover span { padding: 6px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.soon-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.soon-info { min-width: 0; }
+.soon-title { display: block; margin: 7px 0 4px; font-size: 15px; font-weight: 700; line-height: 1.45; color: #1a1a1a; word-break: keep-all; }
+.soon-item:hover .soon-title { color: #3a7d44; text-decoration: underline; }
+.soon-author { font-size: 12.5px; color: #666; }
+
 /* ── 분야별 탭 ── */
 .tab-bar { display: flex; gap: 0; box-shadow: inset 0 -2px 0 #e8e8e8; margin-bottom: 32px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tab-bar::-webkit-scrollbar { display: none; }
@@ -314,6 +330,8 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .promo-img, .promo-text { flex: none; }
   .new-banner { padding: 12px 24px; }
   .new-grid { gap: 14px; }
+  .soon { flex-direction: column; align-items: stretch; padding: 24px; margin-top: 36px; }
+  .soon-head { flex: none; }
   footer { padding: 40px 24px; }
 }
 @media (min-width: 601px) and (max-width: 860px) {
@@ -333,6 +351,8 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .promo { padding: 32px 16px 40px; } .promo-text h2 { font-size: 22px; }
   .new-grid { grid-template-columns: repeat(2, 1fr); }
   .publish-cards { grid-template-columns: 1fr; }
+  .soon { padding: 22px 18px; }
+  .soon-list { grid-template-columns: 1fr; }
   .res-tools .search-box { width: 100%; }
   .t-form { grid-template-columns: 1fr; }
   .story-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -534,6 +554,14 @@ body.books-mode .home-only { display: none; }
     </div>
     <div style="height:32px;"></div>
     <div class="new-grid" id="newGrid"></div>
+    <!-- 출간예정: 관리자에서 "출간예정"으로 등록한 책이 없으면 자동으로 숨겨집니다 -->
+    <div class="soon" id="soonBox" hidden>
+      <div class="soon-head">
+        <h3>출간예정 도서</h3>
+        <p>곧 만나실 책입니다.</p>
+      </div>
+      <div class="soon-list" id="soonList"></div>
+    </div>
   </div>
 </section>
 
@@ -584,7 +612,7 @@ body.books-mode .home-only { display: none; }
         <div class="view-info">
           <div class="detail-row"><span class="detail-label">저자</span><span id="detailAuthor"></span></div>
           <div class="detail-row"><span class="detail-label">정가</span><strong id="detailPrice"></strong></div>
-          <div class="detail-row"><span class="detail-label">출판일</span><span id="detailDate"></span></div>
+          <div class="detail-row"><span class="detail-label" id="detailDateLabel">출판일</span><span id="detailDate"></span></div>
           <div class="detail-row"><span class="detail-label">ISBN</span><span id="detailIsbn"></span></div>
           <div class="detail-row"><span class="detail-label">상태</span><span id="detailBadge"></span></div>
           <div class="detail-row" id="detailSaleRow" style="display:none;"><span class="detail-label">구매</span><a id="detailSaleUrl" href="#" target="_blank" rel="noopener">구매 링크 →</a></div>
@@ -774,7 +802,7 @@ function coverColors(cat) {
 // 상태 뱃지
 function statusBadge(b) {
   if (b.purchaseUrl) return `<a href="${b.purchaseUrl}" target="_blank" class="btn-buy-xs">구매</a>`;
-  const m = { '신간':'badge-new','판매중':'badge-sale','출시예정':'badge-soon','재고문의':'badge-oop','수상작':'badge-award' };
+  const m = { '신간':'badge-new','판매중':'badge-sale','출간예정':'badge-soon','출시예정':'badge-soon','재고문의':'badge-oop','수상작':'badge-award' };
   return `<span class="badge ${m[b.status]||'badge-sale'}">${b.status||'판매중'}</span>`;
 }
 
@@ -835,6 +863,36 @@ function buildNewSection() {
   inner.style.animationDuration = Math.max(12, tickerBooks.length * 1.5) + 's'; // 권수가 줄어도 읽기 편한 속도 유지
 }
 
+// ── 출간예정 ──
+const SOON_SHOW = 4;   // 메인에 보여줄 출간예정 권수 (예정일이 빠른 순)
+function isSoon(b) { return b.status === '출간예정' || b.status === '출시예정'; }
+// 예정일은 월까지만 표시. 미정이거나 이미 지난 달이면 "출간 준비 중"
+function soonLabel(b) {
+  const n = dateNum(b), y = Math.floor(n / 10000), m = Math.floor(n / 100) % 100;
+  const now = new Date();
+  if (!n || !m || y * 12 + m < now.getFullYear() * 12 + now.getMonth() + 1) return '출간 준비 중';
+  return `${y}년 ${m}월 예정`;
+}
+function buildSoonSection() {
+  const list = allBooks.filter(isSoon)
+    .sort((a,b) => (dateNum(a) || 99999999) - (dateNum(b) || 99999999)).slice(0, SOON_SHOW);
+  document.getElementById('soonBox').hidden = !list.length;
+  document.getElementById('soonList').innerHTML = list.map(b => {
+    const [c1,c2] = coverColors(b.category);
+    const id = String(b.coverUrl||'').match(/[?&]id=([^&]+)/);
+    const img = id ? 'https://lh3.googleusercontent.com/d/' + id[1] + '=w400' : b.coverUrl;
+    return `
+      <a class="soon-item" href="#book-${bookKeys[allBooks.indexOf(b)]}" onclick="rememberScroll()">
+        <span class="soon-cover" style="background:linear-gradient(140deg,${c1},${c2});">${img ? `<img src="${escHtml(img)}" alt="" loading="lazy" onerror="this.remove()">` : `<span>${escHtml(b.title)}</span>`}</span>
+        <span class="soon-info">
+          <span class="badge badge-soon">${soonLabel(b)}</span>
+          <strong class="soon-title">${escHtml(b.title)}</strong>
+          <span class="soon-author">${escHtml(b.author)}</span>
+        </span>
+      </a>`;
+  }).join('');
+}
+
 // 도서 목록 화면 열기 (분야·정렬 지정)
 function openBookList(cat, sort) {
   document.getElementById('searchInput').value = '';
@@ -878,6 +936,8 @@ function dateNum(b) {
   const s = String(b.date||'');
   const m = s.match(/(\d{4})\s*[년.\-]\s*(\d{1,2})\s*[월.\-]\s*(\d{1,2})/);
   if (m) return parseInt(m[1])*10000 + parseInt(m[2])*100 + parseInt(m[3]);
+  const ym = s.match(/(\d{4})\s*[년.\-]\s*(\d{1,2})/); // "2027년 3월"처럼 월까지만 적은 경우
+  if (ym) return parseInt(ym[1])*10000 + parseInt(ym[2])*100;
   const d = new Date(s);
   if (!isNaN(d.getTime())) return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
   return 0;
@@ -1351,6 +1411,7 @@ async function init() {
 
   buildNav();
   buildNewSection();
+  buildSoonSection();
   buildAllSection();
   updateStats();
   routeBook();
@@ -1446,7 +1507,8 @@ function showBookDetail(idx) {
     }
     return s;
   }
-  document.getElementById('detailDate').textContent = formatDetailDate(b.date);
+  document.getElementById('detailDateLabel').textContent = isSoon(b) ? '출간 시기' : '출판일';
+  document.getElementById('detailDate').textContent = isSoon(b) ? soonLabel(b) : formatDetailDate(b.date);
   document.getElementById('detailIsbn').textContent = b.isbn || '-';
 
   // 구매 링크
