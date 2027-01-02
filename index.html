@@ -249,29 +249,9 @@ nav {
 .detail-res-list a { font-size: 13px; color: #2e7d32; font-weight: 600; text-decoration: underline; }
 .res-empty { text-align: center; padding: 56px 0; font-size: 14px; color: #999; }
 
-#storyModal { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px; }
-#storyModal.open { display: flex; }
-/* ── 수학 이야기 ── */
-.story-grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.story-card { background: #fff; border: 1px solid #e6ece6; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform .15s, box-shadow .15s; display: flex; flex-direction: column; }
-.story-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0,0,0,.08); }
-.story-thumb { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #e8f4e8, #d7ead9); display: flex; align-items: center; justify-content: center; font-size: 38px; overflow: hidden; }
-.story-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.story-play { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 10px; }
-.story-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.story-body .res-type { align-self: flex-start; }
-.story-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
-.story-desc { margin: 0; font-size: 12.5px; color: #777; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.story-date { margin-top: auto; padding-top: 4px; font-size: 11.5px; color: #aaa; }
-.story-modal { background: #fff; border-radius: 14px; width: min(860px, 94vw); max-height: 92vh; overflow-y: auto; position: relative; }
-.story-close { position: absolute; top: 8px; right: 10px; z-index: 2; width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 16px; cursor: pointer; }
+/* ── 글·도서 상세 속 영상 ── */
 .story-embed { aspect-ratio: 16 / 9; background: #000; border-radius: 14px 14px 0 0; overflow: hidden; }
 .story-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
-.story-embed.no-embed { aspect-ratio: auto; background: linear-gradient(135deg, #e8f4e8, #d7ead9); padding: 48px 0; text-align: center; font-size: 46px; }
-.story-info { padding: 18px 22px 24px; }
-.story-info h3 { margin: 8px 0 6px; font-size: 19px; line-height: 1.4; }
-.story-info p { margin: 0 0 16px; font-size: 14px; color: #666; line-height: 1.7; white-space: pre-line; }
-.detail-res-list a.story-rel { color: #3465a4; }
 
 /* ── 교사 인증 자료 ── */
 .teacher-box { max-width: 880px; margin: 40px auto 0; background: #fff; border: 1px solid #e0e8e0; border-radius: 14px; padding: 28px 28px 24px; }
@@ -339,9 +319,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .soon-head { flex: none; }
   footer { padding: 40px 24px; }
 }
-@media (min-width: 601px) and (max-width: 860px) {
-  .story-grid { grid-template-columns: 1fr 1fr; }
-}
 @media (max-width: 600px) {
   nav { padding: 0 12px; height: auto; flex-wrap: wrap; row-gap: 0; }
   .nav-logo { margin-right: 0; height: 52px; }
@@ -360,11 +337,6 @@ footer { background: #1a1a1a; color: #ccc; padding: 56px 80px 36px; }
   .soon-list { grid-template-columns: 1fr; }
   .res-tools .search-box { width: 100%; }
   .t-form { grid-template-columns: 1fr; }
-  .story-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .story-body { padding: 10px 12px 12px; }
-  .story-title { font-size: 13.5px; }
-  .story-desc { display: none; }
-  .story-info { padding: 14px 16px 20px; }
   .teacher-box { padding: 22px 16px; }
   .res-item { flex-wrap: wrap; gap: 8px 10px; }
   .res-date { display: none; }
@@ -416,7 +388,7 @@ body.news-mode #news { display: block; min-height: 70vh; padding-top: 56px; }
   nav { padding: 0 12px; }
   .nav-logo { margin-right: 0; }
   .nav-logo-text { display: inline; }
-  .nav-item { padding: 0 2px; flex: 1 1 25%; }
+  .nav-item { padding: 0 2px; flex: 1 1 33.33%; }
   .nav-item:nth-child(3) .dropdown { left: auto; right: 0; }
   .news-row { flex-wrap: wrap; gap: 4px 10px; padding: 14px 4px; }
   .news-tag { flex: 0 0 auto; }
@@ -507,20 +479,6 @@ body.news-mode #news { display: block; min-height: 70vh; padding-top: 56px; }
 </style>
 </head>
 <body>
-
-<!-- 수학 이야기 보기 -->
-<div class="modal-overlay" id="storyModal" onclick="if(event.target===this)closeStory()">
-  <div class="story-modal">
-    <button class="story-close" onclick="closeStory()" aria-label="닫기">✕</button>
-    <div class="story-embed" id="storyEmbed"></div>
-    <div class="story-info">
-      <span class="res-type" id="storyCat"></span>
-      <h3 id="storyTitle"></h3>
-      <p id="storyDesc"></p>
-      <a class="res-down" id="storyLink" href="#" target="_blank" rel="noopener">원문 열기</a>
-    </div>
-  </div>
-</div>
 
 <!-- ── Apps Script URL 설정 배너 ── -->
 <div id="scriptBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#1a3a5a;color:#fff;padding:12px 20px;text-align:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);">
@@ -695,20 +653,6 @@ body.news-mode #news { display: block; min-height: 70vh; padding-top: 56px; }
         <a class="view-btn main" href="#all-books">목록</a>
       </div>
     </article>
-  </div>
-</section>
-
-<!-- ── 수학 이야기 ── -->
-<section class="section section-bg home-only" id="story">
-  <div class="section-inner">
-    <div class="section-head" style="text-align:center;">
-      <div class="section-label">MATH STORY</div>
-      <h2 class="section-title">수학 이야기</h2>
-      <p class="section-sub">수업 영상, 직접 해보는 수학, 저자 이야기까지. 책과 함께 보면 더 재미있는 수학을 만나보세요.</p>
-    </div>
-    <div class="res-tools"><div class="tab-bar" id="storyTabBar"></div></div>
-    <div class="story-grid" id="storyGrid"></div>
-    <div class="pagination" id="storyPager"></div>
   </div>
 </section>
 
@@ -1295,124 +1239,25 @@ function renderDetailResources(isbn) {
   if (!box) return;
   const k = isbnKey(isbn);
   const rel = k ? allResources.filter(r => isbnKey(r.isbn) === k) : [];
-  const st = k ? allStories.filter(r => isbnKey(r.isbn) === k) : [];
   const nw = k ? (allNews || []).filter(r => isbnKey(r.isbn) === k) : [];
-  if (!rel.length && !st.length && !nw.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  if (!rel.length && !nw.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = 'flex';
   box.innerHTML = '<span class="detail-label">관련 자료</span><div class="detail-res-list">' +
     nw.map(r => `<a href="#news-${Number(r.num)}" onclick="rememberScroll()">📰 ${escHtml(r.title)}</a>`).join('') +
-    st.map(r => `<a class="story-rel" href="#story" onclick="openStory(${Number(r.num)});return false;">${storyKind(r)==='video'?'🎬':storyKind(r)==='applet'?'📐':'📖'} ${escHtml(r.title)}</a>`).join('') +
     rel.map(r => `<a href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">📎 ${escHtml(r.title)}</a>`).join('') + '</div>';
 }
 
 
-// ── 수학 이야기 (구글 시트 '수학이야기' 탭) ──
-let allStories = [];
-let storyCat = '전체', storyPage = 1;
-const STORY_PAGE = 9;
-
+// ── 영상·이미지 주소 처리 ──
 function youtubeId(u) {
   const m = String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
-  return m ? m[1] : '';
-}
-function geogebraId(u) {
-  const m = String(u||'').match(/geogebra\.org\/(?:m\/|material\/(?:show\/id\/|iframe\/id\/))([A-Za-z0-9]+)/);
   return m ? m[1] : '';
 }
 function driveImage(u) {
   const m = String(u||'').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
   return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : '';
 }
-function storyThumb(r) {
-  if (r.image && /^https?:\/\//i.test(r.image)) return driveImage(r.image) || r.image;
-  const y = youtubeId(r.url);
-  return y ? `https://i.ytimg.com/vi/${y}/hqdefault.jpg` : '';
-}
-function storyKind(r) { return youtubeId(r.url) ? 'video' : geogebraId(r.url) ? 'applet' : 'link'; }
-
-async function loadStories(scriptUrl) {
-  try {
-    const res = await fetch(scriptUrl + '?action=getStories&t=' + Date.now());
-    const json = await res.json();
-    if (!Array.isArray(json.stories)) throw new Error(json.error || '목록 없음');
-    splitNews(json.stories);
-  } catch (e) { console.warn('수학 이야기·출간소식 로드 실패:', e); splitNews([]); newsFailed = true; }
-  buildStories();
-  renderNews();
-}
-function buildStories() {
-  const sec = document.getElementById('story');
-  const cats = ['전체', ...new Set(allStories.map(r => r.category).filter(Boolean))];
-  const bar = document.getElementById('storyTabBar');
-  bar.innerHTML = cats.map(c => {
-    const n = c === '전체' ? allStories.length : allStories.filter(r => r.category === c).length;
-    return `<button class="tab-btn ${c===storyCat?'active':''}" data-cat="${escHtml(c)}">${escHtml(c)} (${n})</button>`;
-  }).join('');
-  bar.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { storyCat = b.dataset.cat; storyPage = 1; buildStories(); });
-  renderStories();
-}
-function renderStories() {
-  const grid = document.getElementById('storyGrid');
-  const list = allStories.filter(r => storyCat === '전체' || r.category === storyCat)
-    .sort((a,b) => String(b.date).localeCompare(String(a.date)) || (b.num - a.num));
-  const pages = Math.max(1, Math.ceil(list.length / STORY_PAGE));
-  if (storyPage > pages) storyPage = pages;
-  const rows = list.slice((storyPage-1)*STORY_PAGE, storyPage*STORY_PAGE);
-  if (!rows.length) {
-    grid.style.display = 'block';
-    grid.innerHTML = '<div class="res-empty">준비 중입니다. 곧 이야기를 들려드릴게요.</div>';
-  } else {
-    grid.style.display = '';
-    grid.innerHTML = rows.map(r => {
-      const th = storyThumb(r), kind = storyKind(r);
-      const icon = kind === 'applet' ? '📐' : kind === 'video' ? '🎬' : '📖';
-      return `<div class="story-card" onclick="openStory(${Number(r.num)})">
-        <div class="story-thumb">${th ? `<img src="${escHtml(th)}" alt="" loading="lazy" onerror="this.remove()">` : icon}
-          ${kind === 'video' ? '<span class="story-play">▶ 영상</span>' : kind === 'applet' ? '<span class="story-play">직접 해보기</span>' : ''}</div>
-        <div class="story-body">
-          <span class="res-type">${escHtml(r.category)}</span>
-          <p class="story-title">${escHtml(r.title)}</p>
-          ${r.desc ? `<p class="story-desc">${escHtml(r.desc)}</p>` : ''}
-          <span class="story-date">${escHtml(r.date)}</span>
-        </div></div>`;
-    }).join('');
-  }
-  const pg = document.getElementById('storyPager');
-  if (pages <= 1) { pg.innerHTML = ''; return; }
-  let h = `<button class="pg-btn" ${storyPage===1?'disabled':''} data-p="${storyPage-1}">‹</button>`;
-  for (let i = 1; i <= pages; i++) h += `<button class="pg-btn ${i===storyPage?'active':''}" data-p="${i}">${i}</button>`;
-  h += `<button class="pg-btn" ${storyPage===pages?'disabled':''} data-p="${storyPage+1}">›</button>`;
-  pg.innerHTML = h;
-  pg.querySelectorAll('.pg-btn').forEach(b => b.onclick = () => { storyPage = +b.dataset.p; renderStories(); });
-}
-function openStory(num) {
-  const r = allStories.find(x => Number(x.num) === Number(num));
-  if (!r) return;
-  const box = document.getElementById('storyEmbed');
-  const y = youtubeId(r.url), g = geogebraId(r.url);
-  box.className = 'story-embed';
-  if (y) box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${escHtml(r.title)}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-  else if (g) box.innerHTML = `<iframe src="https://www.geogebra.org/material/iframe/id/${g}" title="${escHtml(r.title)}" allowfullscreen></iframe>`;
-  else {
-    const th = storyThumb(r);
-    box.className = 'story-embed' + (th ? '' : ' no-embed');
-    box.innerHTML = th ? `<img src="${escHtml(th)}" alt="" style="width:100%;display:block;">` : '📖';
-  }
-  document.getElementById('storyCat').textContent = r.category;
-  document.getElementById('storyTitle').textContent = r.title;
-  document.getElementById('storyDesc').textContent = r.desc || '';
-  const a = document.getElementById('storyLink');
-  a.href = safeUrl(r.url);
-  a.textContent = y ? 'YouTube에서 보기' : g ? 'GeoGebra에서 열기' : '원문 열기';
-  document.getElementById('storyModal').classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function closeStory() {
-  document.getElementById('storyModal').classList.remove('open');
-  document.getElementById('storyEmbed').innerHTML = '';   // 영상 정지
-  document.body.style.overflow = '';
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('storyModal').classList.contains('open')) closeStory(); });
+function postImage(u) { return /^https?:\/\//i.test(u || '') ? driveImage(u) || u : ''; }
 
 // ── 출간소식 ──
 // '수학이야기' 시트에 함께 저장하고, 분류 칸을 "소식|게시판|말머리"로 적어 구분합니다. (admin.html의 NEWS_BOARDS와 이름이 같아야 함)
@@ -1425,18 +1270,25 @@ const NEWS_BOARDS = [
 const NEWS_PAGE = 10;
 let allNews = null;      // null이면 아직 불러오는 중
 let newsFailed = false, newsPage = 1, newsBoardKey = '';
-function splitNews(list) {
+function setNews(list) {
   allNews = [];
-  allStories = [];
   list.forEach(r => {
     const c = String(r.category || '').split('|');
-    if (c[0] !== '소식') { allStories.push(r); return; }
+    if (c[0] !== '소식') return;   // 예전 '수학 이야기' 글은 표시하지 않음
     allNews.push(Object.assign({}, r, { board: NEWS_BOARDS.find(b => b.name === c[1]), tag: c[2] || '' }));
   });
   allNews.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (b.num - a.num));
 }
 // 링크 없이 쓴 글은 시트에 홈페이지 주소(#news)가 들어 있으므로 링크로 보지 않음
 const newsUrl = r => /^https?:\/\//i.test(r.url || '') && !/#news$/.test(r.url) ? r.url : '';
+async function loadNews(scriptUrl) {
+  try {
+    const json = await (await fetch(scriptUrl + '?action=getStories&t=' + Date.now())).json();
+    if (!Array.isArray(json.stories)) throw new Error(json.error || '목록 없음');
+    setNews(json.stories);
+  } catch (e) { console.warn('출간소식 로드 실패:', e); setNews([]); newsFailed = true; }
+  renderNews();
+}
 const isNewsHash = () => /^#news(-\w+)?$/.test(location.hash);
 function renderNews() {
   if (!isNewsHash()) return;
@@ -1477,7 +1329,7 @@ function renderNewsPost(r, list, key) {
   document.getElementById('newsCat').textContent = r.tag ? `[${r.tag}]` : '';
   document.getElementById('newsTitle').textContent = r.title;
   document.getElementById('newsMeta').textContent = shortDate(r);
-  const url = newsUrl(r), y = youtubeId(url), img = storyThumb({ image: r.image });
+  const url = newsUrl(r), y = youtubeId(url), img = postImage(r.image);
   const bi = isbnKey(r.isbn) ? allBooks.findIndex(b => isbnKey(b.isbn) === isbnKey(r.isbn)) : -1;
   document.getElementById('newsBody').innerHTML =
     (y ? `<div class="story-embed"><iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${escHtml(r.title)}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : '')
@@ -1563,7 +1415,6 @@ function buildNav() {
     { label: '신간 도서', href: '#new-books' },
     { label: '분야별 도서', dropdown: true },
     { label: '출간소식', href: '#news', sub: NEWS_BOARDS },
-    { label: '수학 이야기', href: '#story' },
     { label: '출판신청', href: '#publish' },
     { label: '자료실', href: '#resources' },
     { label: '회사안내', href: '#about' },
@@ -1697,7 +1548,7 @@ async function init() {
   routeBook();
   const refresh = () => { if (viewingIdx >= 0) renderDetailResources(allBooks[viewingIdx].isbn); };
   if (scriptUrl) loadBookDetails(scriptUrl).then(() => { buildSoonSection(); if (viewingIdx >= 0) renderBookDetail(allBooks[viewingIdx]); });
-  if (scriptUrl) { loadResources(scriptUrl).then(refresh); loadStories(scriptUrl).then(refresh); } else { buildResources(); splitNews([]); buildStories(); renderNews(); }
+  if (scriptUrl) { loadResources(scriptUrl).then(refresh); loadNews(scriptUrl).then(refresh); } else { buildResources(); setNews([]); renderNews(); }
 }
 
 init();
