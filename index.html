@@ -379,6 +379,51 @@ body.books-mode #all-books { display: block; min-height: 70vh; padding-top: 56px
 body.books-mode .home-only, body.res-mode .home-only { display: none; }
 #resources { display: none; }
 body.res-mode #resources { display: block; min-height: 70vh; padding-top: 56px; }
+#news { display: none; }
+body.news-mode .home-only { display: none; }
+body.news-mode #news { display: block; min-height: 70vh; padding-top: 56px; }
+
+/* ── 출간소식 ── */
+.news-wrap { max-width: 880px; margin: 0 auto; }
+.news-wrap .tab-bar { margin-bottom: 20px; }
+.news-wrap [hidden] { display: none; }
+.news-row { display: flex; align-items: center; gap: 16px; padding: 18px 8px; border-bottom: 1px solid #e8e8e8; }
+.news-row:hover { background: #f4f8f4; }
+.news-tag { flex: 0 0 84px; font-size: 13px; font-weight: 700; color: #3a7d44; }
+.news-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.news-row:hover .news-title { color: #3a7d44; text-decoration: underline; }
+.news-board { flex: 0 0 auto; font-size: 12px; color: #666; }
+.news-date { flex: 0 0 auto; font-size: 12px; color: #767676; }
+.news-meta { margin: 8px 0 0; font-size: 13px; color: #666; }
+.news-body { padding: 32px 20px 40px; }
+.news-body img { display: block; max-width: 100%; height: auto; margin: 0 auto 28px; border-radius: 6px; }
+.news-body .story-embed { margin-bottom: 28px; border-radius: 10px; }
+.news-body p { margin: 0; font-size: 15px; color: #333; line-height: 1.9; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.news-body p a { color: #2e7d32; font-weight: 600; text-decoration: underline; }
+.news-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.news-links:empty { display: none; }
+@media (max-width: 1180px) {
+  nav { padding: 0 24px; }
+  .nav-logo { margin-right: 20px; }
+  .nav-item { padding: 0 12px; }
+}
+@media (max-width: 800px) {
+  .nav-logo { margin-right: 8px; }
+  .nav-logo-text { display: none; }
+  .nav-item { padding: 0 6px; font-size: 13px; }
+}
+@media (max-width: 600px) {
+  nav { padding: 0 12px; }
+  .nav-logo { margin-right: 0; }
+  .nav-logo-text { display: inline; }
+  .nav-item { padding: 0 2px; flex: 1 1 25%; }
+  .nav-item:nth-child(3) .dropdown { left: auto; right: 0; }
+  .news-row { flex-wrap: wrap; gap: 4px 10px; padding: 14px 4px; }
+  .news-tag { flex: 0 0 auto; }
+  .news-title { flex: 0 0 100%; order: -1; }
+  .news-date { margin-left: auto; }
+  .news-body { padding: 24px 14px 32px; }
+}
 
 /* ── 도서 표지 목록 ── */
 .cover-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px 20px; }
@@ -667,6 +712,36 @@ body.res-mode #resources { display: block; min-height: 70vh; padding-top: 56px; 
   </div>
 </section>
 
+<!-- ── 출간소식 ── -->
+<section class="section" id="news">
+  <div class="section-inner">
+    <div class="news-wrap">
+      <div class="section-head">
+        <div class="section-label">NEWS</div>
+        <h2 class="section-title" id="newsHeading">출간소식</h2>
+        <p class="section-sub" id="newsSub"></p>
+      </div>
+      <div class="tab-bar" id="newsTabBar"></div>
+      <div id="newsListView">
+        <div id="newsList"></div>
+        <div class="pagination" id="newsPager"></div>
+      </div>
+      <article class="book-view" id="newsView" hidden>
+        <div class="view-head">
+          <div class="detail-category" id="newsCat"></div>
+          <h3 class="detail-title" id="newsTitle"></h3>
+          <p class="news-meta" id="newsMeta"></p>
+        </div>
+        <div class="news-body" id="newsBody"></div>
+        <div class="view-nav" id="newsNav"></div>
+        <div class="view-foot" style="background:none;">
+          <a class="view-btn main" id="newsBack" href="#news">목록</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ── 출판 신청 ── -->
 <section class="section home-only" id="publish">
   <div class="section-inner">
@@ -781,6 +856,7 @@ body.res-mode #resources { display: block; min-height: 70vh; padding-top: 56px; 
         <h4>바로가기</h4>
         <a href="#new-books">신간 도서</a>
         <a href="#all-books">전체 도서</a>
+        <a href="#news" onclick="rememberScroll()">출간소식</a>
         <a href="#publish">출판신청</a>
         <a href="#resources" onclick="rememberScroll()">자료실</a>
         <a href="#about">회사안내</a>
@@ -1220,9 +1296,11 @@ function renderDetailResources(isbn) {
   const k = isbnKey(isbn);
   const rel = k ? allResources.filter(r => isbnKey(r.isbn) === k) : [];
   const st = k ? allStories.filter(r => isbnKey(r.isbn) === k) : [];
-  if (!rel.length && !st.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const nw = k ? (allNews || []).filter(r => isbnKey(r.isbn) === k) : [];
+  if (!rel.length && !st.length && !nw.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = 'flex';
   box.innerHTML = '<span class="detail-label">관련 자료</span><div class="detail-res-list">' +
+    nw.map(r => `<a href="#news-${Number(r.num)}" onclick="rememberScroll()">📰 ${escHtml(r.title)}</a>`).join('') +
     st.map(r => `<a class="story-rel" href="#story" onclick="openStory(${Number(r.num)});return false;">${storyKind(r)==='video'?'🎬':storyKind(r)==='applet'?'📐':'📖'} ${escHtml(r.title)}</a>`).join('') +
     rel.map(r => `<a href="${escHtml(safeUrl(r.url))}" target="_blank" rel="noopener">📎 ${escHtml(r.title)}</a>`).join('') + '</div>';
 }
@@ -1256,9 +1334,11 @@ async function loadStories(scriptUrl) {
   try {
     const res = await fetch(scriptUrl + '?action=getStories&t=' + Date.now());
     const json = await res.json();
-    allStories = json.stories || [];
-  } catch (e) { console.warn('수학 이야기 로드 실패:', e); allStories = []; }
+    if (!Array.isArray(json.stories)) throw new Error(json.error || '목록 없음');
+    splitNews(json.stories);
+  } catch (e) { console.warn('수학 이야기·출간소식 로드 실패:', e); splitNews([]); newsFailed = true; }
   buildStories();
+  renderNews();
 }
 function buildStories() {
   const sec = document.getElementById('story');
@@ -1334,6 +1414,84 @@ function closeStory() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('storyModal').classList.contains('open')) closeStory(); });
 
+// ── 출간소식 ──
+// '수학이야기' 시트에 함께 저장하고, 분류 칸을 "소식|게시판|말머리"로 적어 구분합니다. (admin.html의 NEWS_BOARDS와 이름이 같아야 함)
+const NEWS_BOARDS = [
+  { key: 'press',  name: '출간·언론 소식', sub: '신간 보도자료와 소식지, 언론에 소개된 지오북스 책을 전합니다.' },
+  { key: 'talk',   name: '저자 강연·모임', sub: '온라인 강좌와 책쓰기 코칭, 북토크 일정을 안내합니다.' },
+  { key: 'column', name: '저자 연재·칼럼', sub: '지오북스 저자들이 연재하는 글과 칼럼을 모았습니다.' },
+  { key: 'math',   name: '수학·학계 소식', sub: '학회 소식과 수학 강연, 교육계 동향을 전합니다.' },
+];
+const NEWS_PAGE = 10;
+let allNews = null;      // null이면 아직 불러오는 중
+let newsFailed = false, newsPage = 1, newsBoardKey = '';
+function splitNews(list) {
+  allNews = [];
+  allStories = [];
+  list.forEach(r => {
+    const c = String(r.category || '').split('|');
+    if (c[0] !== '소식') { allStories.push(r); return; }
+    allNews.push(Object.assign({}, r, { board: NEWS_BOARDS.find(b => b.name === c[1]), tag: c[2] || '' }));
+  });
+  allNews.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (b.num - a.num));
+}
+// 링크 없이 쓴 글은 시트에 홈페이지 주소(#news)가 들어 있으므로 링크로 보지 않음
+const newsUrl = r => /^https?:\/\//i.test(r.url || '') && !/#news$/.test(r.url) ? r.url : '';
+const isNewsHash = () => /^#news(-\w+)?$/.test(location.hash);
+function renderNews() {
+  if (!isNewsHash()) return;
+  const k = location.hash.slice(6);                       // '' | 게시판 | 글 번호
+  const post = /^\d+$/.test(k) && (allNews || []).find(r => String(r.num) === k);
+  const board = post ? post.board : NEWS_BOARDS.find(b => b.key === k);
+  const key = board ? board.key : '';
+  if (key !== newsBoardKey) { newsBoardKey = key; newsPage = 1; }
+  document.getElementById('newsHeading').textContent = board ? board.name : '출간소식';
+  document.getElementById('newsSub').textContent = board ? board.sub : '지오북스의 새 책과 저자, 수학계 소식을 전합니다.';
+  document.title = (post ? post.title : board ? board.name : '출간소식') + ' — 지오북스';
+  document.getElementById('newsTabBar').innerHTML = [{ key: '', name: '전체' }, ...NEWS_BOARDS].map(b =>
+    `<a class="tab-btn ${b.key === key ? 'active' : ''}" href="#news${b.key && '-' + b.key}">${b.name}</a>`).join('');
+  document.getElementById('newsListView').hidden = !!post;
+  document.getElementById('newsView').hidden = !post;
+  document.getElementById('newsBody').innerHTML = '';
+  const list = (allNews || []).filter(r => !key || r.board === board);
+  if (post) renderNewsPost(post, list, key); else renderNewsList(list, key);
+}
+function renderNewsList(list, key) {
+  const pages = Math.max(1, Math.ceil(list.length / NEWS_PAGE));
+  newsPage = Math.min(Math.max(1, newsPage), pages);
+  document.getElementById('newsList').innerHTML = list.slice((newsPage-1)*NEWS_PAGE, newsPage*NEWS_PAGE).map(r => `
+    <a class="news-row" href="#news-${Number(r.num)}" onclick="rememberScroll()">
+      ${r.tag ? `<span class="news-tag">[${escHtml(r.tag)}]</span>` : ''}
+      <span class="news-title">${escHtml(r.title)}</span>
+      ${!key && r.board ? `<span class="news-board">${r.board.name}</span>` : ''}
+      <span class="news-date">${escHtml(shortDate(r))}</span>
+    </a>`).join('') || `<div class="res-empty">${newsFailed ? '소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.' : allNews ? '아직 등록된 소식이 없습니다.' : '소식을 불러오는 중입니다…'}</div>`;
+  const pg = document.getElementById('newsPager');
+  if (pages <= 1) { pg.innerHTML = ''; return; }
+  let h = `<button class="pg-btn" ${newsPage===1?'disabled':''} data-p="${newsPage-1}">‹</button>`;
+  for (let i = 1; i <= pages; i++) h += `<button class="pg-btn ${i===newsPage?'active':''}" data-p="${i}">${i}</button>`;
+  pg.innerHTML = h + `<button class="pg-btn" ${newsPage===pages?'disabled':''} data-p="${newsPage+1}">›</button>`;
+  pg.querySelectorAll('.pg-btn').forEach(b => b.onclick = () => { newsPage = +b.dataset.p; renderNews(); window.scrollTo(0, 0); });
+}
+function renderNewsPost(r, list, key) {
+  document.getElementById('newsCat').textContent = r.tag ? `[${r.tag}]` : '';
+  document.getElementById('newsTitle').textContent = r.title;
+  document.getElementById('newsMeta').textContent = shortDate(r);
+  const url = newsUrl(r), y = youtubeId(url), img = storyThumb({ image: r.image });
+  const bi = isbnKey(r.isbn) ? allBooks.findIndex(b => isbnKey(b.isbn) === isbnKey(r.isbn)) : -1;
+  document.getElementById('newsBody').innerHTML =
+    (y ? `<div class="story-embed"><iframe src="https://www.youtube-nocookie.com/embed/${y}?rel=0" title="${escHtml(r.title)}" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : '')
+    + (img ? `<img src="${escHtml(img)}" alt="" onerror="this.remove()">` : '')
+    + (r.desc ? `<p>${linkText(r.desc)}</p>` : '')
+    + '<div class="news-links">'
+    + (url ? `<a class="btn-green" href="${escHtml(url)}" target="_blank" rel="noopener">${y ? 'YouTube에서 보기' : '원문·신청 페이지 열기'}</a>` : '')
+    + (bi >= 0 ? `<a class="btn-outline-green" href="#book-${bookKeys[bi]}" onclick="rememberScroll()">관련 도서 보기</a>` : '') + '</div>';
+  const i = list.indexOf(r);
+  const link = (label, o) => o ? `<a href="#news-${Number(o.num)}"><span>${label}</span>${escHtml(o.title)}</a>` : '';
+  document.getElementById('newsNav').innerHTML = link('▲ 다음 글', list[i-1]) + link('▼ 이전 글', list[i+1]);
+  document.getElementById('newsBack').href = '#news' + (key && '-' + key);
+}
+
 // ── 교사 인증 ──
 function tMsg(text, cls) { const m = document.getElementById('tMsg'); m.textContent = text || ''; m.className = 't-msg ' + (cls || ''); }
 function showTeacherTab(w) {
@@ -1404,6 +1562,7 @@ function buildNav() {
   const mainLinks = [
     { label: '신간 도서', href: '#new-books' },
     { label: '분야별 도서', dropdown: true },
+    { label: '출간소식', href: '#news', sub: NEWS_BOARDS },
     { label: '수학 이야기', href: '#story' },
     { label: '출판신청', href: '#publish' },
     { label: '자료실', href: '#resources' },
@@ -1415,6 +1574,10 @@ function buildNav() {
         `<a onclick="openBookList('${c}')">${c}<span class="dropdown-count">${catCounts[c]||0}</span></a>`
       ).join('');
       return `<div class="nav-item" onclick="if(!event.target.closest('.dropdown'))openBookList('전체')">분야별 도서 ▾<div class="dropdown"><a onclick="openBookList('전체')">전체 도서<span class="dropdown-count">${allBooks.length}</span></a>${catLinks}</div></div>`;
+    }
+    if (item.sub) {
+      return `<div class="nav-item" onclick="if(!event.target.closest('a')){rememberScroll();location.hash='${item.href}'}">${item.label} ▾<div class="dropdown">${
+        item.sub.map(b => `<a href="${item.href}-${b.key}" onclick="rememberScroll()">${b.name}</a>`).join('')}</div></div>`;
     }
     return `<a class="nav-item" href="${item.href}" onclick="rememberScroll()">${item.label}</a>`;
   }).join('');
@@ -1534,7 +1697,7 @@ async function init() {
   routeBook();
   const refresh = () => { if (viewingIdx >= 0) renderDetailResources(allBooks[viewingIdx].isbn); };
   if (scriptUrl) loadBookDetails(scriptUrl).then(() => { buildSoonSection(); if (viewingIdx >= 0) renderBookDetail(allBooks[viewingIdx]); });
-  if (scriptUrl) { loadResources(scriptUrl).then(refresh); loadStories(scriptUrl).then(refresh); } else { buildResources(); buildStories(); }
+  if (scriptUrl) { loadResources(scriptUrl).then(refresh); loadStories(scriptUrl).then(refresh); } else { buildResources(); splitNews([]); buildStories(); renderNews(); }
 }
 
 init();
@@ -1548,18 +1711,20 @@ function openBookDetail(idx) {
   location.hash = 'book-' + bookKeys[idx];
 }
 
-// 화면 전환: #all-books, #book-… 이면 도서 화면, #resources 이면 자료실 화면, 그 외는 메인
+// 화면 전환: #all-books, #book-… 이면 도서 화면, #resources 이면 자료실, #news… 이면 출간소식 화면, 그 외는 메인
 function isBooksHash() { return /^#(all-books$|book-)/.test(location.hash); }
 function setBooksMode(on) {
   const res = location.hash === '#resources';
-  document.body.classList.toggle('books-mode', on && !res);
+  document.body.classList.toggle('books-mode', on && !res && !isNewsHash());
   document.body.classList.toggle('res-mode', res);
+  document.body.classList.toggle('news-mode', isNewsHash());
   document.title = res ? '자료실 — 지오북스' : HOME_TITLE;
+  renderNews();
 }
 
 function routeBook() {
-  const wasBooks = document.body.matches('.books-mode, .res-mode'); // 메인이 아닌 화면에서 왔는지
-  const on = isBooksHash() || location.hash === '#resources';
+  const wasBooks = document.body.matches('.books-mode, .res-mode, .news-mode'); // 메인이 아닌 화면에서 왔는지
+  const on = isBooksHash() || location.hash === '#resources' || isNewsHash();
   const m = location.hash.match(/^#book-(\w+)$/);
   let idx = m ? bookKeys.indexOf(m[1]) : -1;
   // ISBN이 정해지기 전에 공유한 번호 주소(#book-n289)도 계속 열리게
